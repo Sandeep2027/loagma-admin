@@ -13,7 +13,9 @@ build/
 .env
 .env.*
 
-# SQLite Databases
+# SQLite Databases (track seeded loagma.db for demo deployment)
+*.db
+!loagma.db
 *.db-wal
 *.db-shm
 *.db-journal
