@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Careers at Loagma — Apply Now</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 300: '#a5b4fc',
+                            400: '#818cf8', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca',
+                            800: '#3730a3', 900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+    <!-- Clean Light Public Brand Header (No Admin Navigation) -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white flex items-center justify-center shadow-sm shadow-indigo-500/20">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-base font-bold tracking-tight text-slate-900">Loagma</span>
+                    <span class="ml-1.5 text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">Careers</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="hidden sm:inline-block text-xs font-medium text-slate-500">Remote &amp; Hybrid Opportunities</span>
+                <span class="text-xs font-semibold text-teal-700 bg-teal-50 border border-teal-200/80 px-3 py-1 rounded-full" id="open-roles-pill">Open Positions</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Airy Light Gradient Hero -->
+    <section class="relative overflow-hidden bg-gradient-to-br from-indigo-50 via-sky-50/70 to-white border-b border-slate-200/60 pt-10 pb-20">
+        <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-sky-200/40 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-indigo-200/40 blur-3xl pointer-events-none"></div>
+        <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white text-indigo-700 border border-indigo-100 shadow-2xs">
+                    <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
+                    Actively Hiring Across Teams
+                </span>
+                <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-3">Join the team building Loagma</h1>
+                <p class="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed">
+                    Browse our open roles below, review the requirements, and submit your application in under two minutes.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Two-Column Portal -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 -mt-12 pb-16 space-y-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+            <!-- Left: Interactive Open Roles Browser + Role Details -->
+            <div class="lg:col-span-5 space-y-5">
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-lg shadow-slate-200/50 overflow-hidden">
+                    <div class="p-4 border-b border-slate-100 space-y-3 bg-slate-50/70">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-sm font-bold text-slate-900">1. Choose an Open Role</h2>
+                            <span class="text-[11px] font-semibold text-slate-400" id="filtered-roles-count"></span>
+                        </div>
+                        <div class="relative">
+                            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                            <input type="text" id="role-search" placeholder="Search role or department..."
+                                class="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-xl text-xs bg-white focus:ring-2 focus:ring-primary-500">
+                        </div>
+                        <div id="dept-pills" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                    <div id="roles-list" class="divide-y divide-slate-100 max-h-72 overflow-y-auto">
+                        <p class="p-6 text-center text-xs text-slate-400">Loading open roles...</p>
+                    </div>
+                </div>
+
+                <!-- Selected Role Details Card -->
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-md shadow-slate-200/40 p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Selected Role Details</p>
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    </div>
+                    <div id="role-preview-body" class="text-sm text-slate-500 leading-relaxed">
+                        Click a role above or select one in the form to inspect responsibilities and requirements.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Candidate Application Form -->
+            <div class="lg:col-span-7">
+                <div class="bg-white rounded-2xl shadow-xl shadow-slate-200/60 border border-slate-200/90 overflow-hidden">
+                    <!-- Form Header & Live Progress Stepper -->
+                    <div class="px-6 py-5 border-b border-slate-100 bg-slate-50/70 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-lg font-bold text-slate-900">2. Candidate Application</h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Direct review by our hiring team &bull; * Required</p>
+                            </div>
+                            <span id="form-progress-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-200/70 text-slate-600">0% Complete</span>
+                        </div>
+                        <div class="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden">
+                            <div id="form-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-sky-500 to-teal-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <form id="public-apply-form" class="p-6 space-y-5" enctype="multipart/form-data">
+                        <div>
+                            <label for="apply-job" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Position Applying For *</label>
+                            <select id="apply-job" name="job_id" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm font-medium bg-white focus:ring-2 focus:ring-primary-500">
+                                <option value="">Choose an open role...</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="apply-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Full Name *</label>
+                                <input type="text" id="apply-name" name="name" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-primary-500" placeholder="Jane Doe">
+                            </div>
+                            <div>
+                                <label for="apply-email" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Email Address *</label>
+                                <input type="email" id="apply-email" name="email" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-primary-500" placeholder="jane@example.com">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="apply-phone" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Phone Number</label>
+                                <input type="text" id="apply-phone" name="phone" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-primary-500" placeholder="+1 (555) 010-9999">
+                            </div>
+                            <div>
+                                <label for="apply-source" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">How did you hear about us?</label>
+                                <select id="apply-source" name="source" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-primary-500">
+                                    <option value="website">Loagma Careers Page</option>
+                                    <option value="linkedin">LinkedIn</option>
+                                    <option value="referral">Employee Referral</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Drag-and-Drop Resume Zone -->
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="apply-resume" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Resume / CV (PDF, DOC, DOCX, TXT — max 5 MB)</label>
+                                <button type="button" id="clear-resume-btn" class="hidden text-[11px] font-semibold text-rose-600 hover:underline">Remove file</button>
+                            </div>
+                            <label id="resume-dropzone" for="apply-resume" class="flex flex-col items-center justify-center w-full px-4 py-6 border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/70 hover:bg-primary-50/40 hover:border-primary-400 cursor-pointer transition-all">
+                                <svg class="w-8 h-8 text-primary-500 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                                </svg>
+                                <span id="resume-file-label" class="text-xs font-semibold text-slate-700 text-center">Drag &amp; drop your resume here, or click to browse</span>
+                                <span class="text-[11px] text-slate-400 mt-0.5">Accepted formats: PDF, DOC, DOCX, TXT</span>
+                                <input type="file" id="apply-resume" name="resume" accept=".pdf,.doc,.docx,.txt" class="hidden">
+                            </label>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="apply-cover" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Cover Letter <span class="font-normal text-slate-400 lowercase">(optional)</span></label>
+                                <span id="cover-char-count" class="text-[11px] text-slate-400">0 chars</span>
+                            </div>
+                            <textarea id="apply-cover" name="cover_letter" rows="4" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-primary-500" placeholder="Tell us about impactful systems, products, or deals you have led..."></textarea>
+                        </div>
+
+                        <div id="apply-feedback" class="hidden p-4 rounded-xl text-sm"></div>
+
+                        <button type="submit" id="apply-submit-btn" class="w-full py-3.5 px-5 bg-gradient-to-r from-indigo-600 to-sky-600 text-white text-sm font-semibold rounded-xl hover:from-indigo-700 hover:to-sky-700 transition-all shadow-md shadow-indigo-500/20">
+                            Submit Application
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500">
+        &copy; Loagma Careers Portal &bull; Equal Opportunity Employer
+    </footer>
+
+    <script>
+        let openJobs = [];
+        let selectedDept = '';
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = String(text);
+            return div.innerHTML;
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const res = await fetch('/api/jobs?active_only=true');
+            openJobs = await res.json();
+            document.getElementById('open-roles-pill').textContent = `${openJobs.length} Open Positions`;
+
+            const select = document.getElementById('apply-job');
+            openJobs.forEach(job => {
+                const opt = document.createElement('option');
+                opt.value = job.id;
+                opt.textContent = `${job.title} — ${job.department}`;
+                select.appendChild(opt);
+            });
+
+            renderDeptPills();
+            renderRolesList();
+
+            const qpJob = new URLSearchParams(window.location.search).get('job_id');
+            if (qpJob && openJobs.some(j => String(j.id) === qpJob)) {
+                selectRole(qpJob);
+            }
+
+            document.getElementById('role-search').addEventListener('input', renderRolesList);
+            select.addEventListener('change', (e) => selectRole(e.target.value));
+            document.getElementById('apply-name').addEventListener('input', updateProgress);
+            document.getElementById('apply-email').addEventListener('input', updateProgress);
+            document.getElementById('apply-cover').addEventListener('input', (e) => {
+                document.getElementById('cover-char-count').textContent = `${e.target.value.length} chars`;
+            });
+
+            setupResumeDropzone();
+            document.getElementById('public-apply-form').addEventListener('submit', submitApplication);
+        });
+
+        function renderDeptPills() {
+            const depts = Array.from(new Set(openJobs.map(j => j.department)));
+            const container = document.getElementById('dept-pills');
+            container.innerHTML = [`<button type="button" onclick="filterDept('')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${selectedDept === '' ? 'bg-primary-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'}">All</button>`]
+                .concat(depts.map(d => `<button type="button" onclick="filterDept('${escapeHtml(d)}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${selectedDept === d ? 'bg-primary-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'}">${escapeHtml(d)}</button>`))
+                .join('');
+        }
+
+        function filterDept(dept) {
+            selectedDept = dept;
+            renderDeptPills();
+            renderRolesList();
+        }
+
+        function renderRolesList() {
+            const q = document.getElementById('role-search').value.trim().toLowerCase();
+            const currentId = document.getElementById('apply-job').value;
+            const filtered = openJobs.filter(j => {
+                const matchDept = !selectedDept || j.department === selectedDept;
+                const matchText = !q || j.title.toLowerCase().includes(q) || j.department.toLowerCase().includes(q);
+                return matchDept && matchText;
+            });
+            document.getElementById('filtered-roles-count').textContent = `${filtered.length} roles`;
+            const list = document.getElementById('roles-list');
+            if (!filtered.length) {
+                list.innerHTML = '<p class="p-6 text-center text-xs text-slate-400">No matching open positions</p>';
+                return;
+            }
+            list.innerHTML = filtered.map(job => {
+                const active = String(job.id) === String(currentId);
+                return `
+                    <button type="button" onclick="selectRole('${job.id}')"
+                        class="w-full text-left px-4 py-3.5 transition-colors flex items-center justify-between gap-3 ${active ? 'bg-primary-50/90 border-l-4 border-primary-600' : 'hover:bg-slate-50'}">
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold ${active ? 'text-primary-900' : 'text-slate-900'} truncate">${escapeHtml(job.title)}</p>
+                            <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(job.department)}</p>
+                        </div>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${active ? 'bg-primary-600 text-white' : 'bg-slate-100 text-slate-600'}">Apply</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectRole(jobId) {
+            document.getElementById('apply-job').value = jobId;
+            renderRolesList();
+            renderRolePreview(jobId);
+            updateProgress();
+        }
+
+        function renderRolePreview(jobId) {
+            const box = document.getElementById('role-preview-body');
+            const job = openJobs.find(j => String(j.id) === String(jobId));
+            if (!job) {
+                box.innerHTML = 'Click a role above or select one in the form to inspect responsibilities and requirements.';
+                return;
+            }
+            box.innerHTML = `
+                <div class="space-y-4">
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-primary-50 text-primary-700 border border-primary-100 mb-2">${escapeHtml(job.department)}</span>
+                        <h3 class="text-lg font-bold text-slate-900">${escapeHtml(job.title)}</h3>
+                    </div>
+                    ${job.description ? `<div class="pt-3 border-t border-slate-100"><p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">About the Role</p><p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(job.description)}</p></div>` : ''}
+                    ${job.requirements ? `<div class="pt-3 border-t border-slate-100"><p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Requirements</p><p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(job.requirements)}</p></div>` : ''}
+                </div>
+            `;
+        }
+
+        function setupResumeDropzone() {
+            const input = document.getElementById('apply-resume');
+            const zone = document.getElementById('resume-dropzone');
+            const clearBtn = document.getElementById('clear-resume-btn');
+
+            function refreshFileLabel(file) {
+                if (!file) {
+                    document.getElementById('resume-file-label').textContent = 'Drag & drop your resume here, or click to browse';
+                    clearBtn.classList.add('hidden');
+                } else {
+                    document.getElementById('resume-file-label').textContent = `Attached: ${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
+                    clearBtn.classList.remove('hidden');
+                }
+                updateProgress();
+            }
+
+            input.addEventListener('change', (e) => refreshFileLabel(e.target.files[0]));
+            clearBtn.addEventListener('click', () => {
+                input.value = '';
+                refreshFileLabel(null);
+            });
+
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.classList.add('border-primary-500', 'bg-primary-50/60');
+            });
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('border-primary-500', 'bg-primary-50/60');
+            });
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('border-primary-500', 'bg-primary-50/60');
+                if (e.dataTransfer.files.length) {
+                    input.files = e.dataTransfer.files;
+                    refreshFileLabel(e.dataTransfer.files[0]);
+                }
+            });
+        }
+
+        function updateProgress() {
+            let score = 0;
+            if (document.getElementById('apply-job').value) score += 25;
+            if (document.getElementById('apply-name').value.trim()) score += 25;
+            if (document.getElementById('apply-email').value.includes('@')) score += 25;
+            if (document.getElementById('apply-resume').files.length) score += 25;
+            document.getElementById('form-progress-bar').style.width = `${score}%`;
+            document.getElementById('form-progress-badge').textContent = `${score}% Complete`;
+        }
+
+        async function submitApplication(e) {
+            e.preventDefault();
+            const feedback = document.getElementById('apply-feedback');
+            const btn = document.getElementById('apply-submit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Submitting Application...';
+
+            const formData = new FormData(e.target);
+            try {
+                const res = await fetch('/api/applications/apply', { method: 'POST', body: formData });
+                const data = await res.json();
+                feedback.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+                feedback.classList.add('border');
+                if (!res.ok) {
+                    feedback.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+                    feedback.textContent = data.detail || 'Unable to submit application. Please review your details.';
+                } else {
+                    feedback.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+                    feedback.innerHTML = `<strong>Application Received!</strong> Thank you, ${escapeHtml(data.name)}. Confirmation logged to <strong>${escapeHtml(data.email)}</strong> (Ref #${data.id}).`;
+                    e.target.reset();
+                    document.getElementById('resume-file-label').textContent = 'Drag & drop your resume here, or click to browse';
+                    document.getElementById('clear-resume-btn').classList.add('hidden');
+                    document.getElementById('cover-char-count').textContent = '0 chars';
+                    renderRolePreview('');
+                    renderRolesList();
+                    updateProgress();
+                }
+            } catch (err) {
+                feedback.classList.remove('hidden');
+                feedback.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-200');
+                feedback.textContent = 'Network error. Please try again.';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Submit Application';
+            }
+        }
+    </script>
+</body>
+</html>

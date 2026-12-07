@@ -1,0 +1,705 @@
+{% extends "base.html" %}
+
+{% block title %}Application Detail - Loagma Admin{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Hero Candidate Header Card -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-6 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <a href="/applications" class="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 border border-slate-200/80 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </a>
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary-500 to-indigo-600 text-white font-bold text-lg flex items-center justify-center shadow-sm" id="candidate-avatar">?</div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900" id="candidate-name">Loading...</h1>
+                    <p class="text-slate-500 text-sm" id="candidate-email"></p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <select id="detail-status-select" onchange="updateStatus(this.value)" class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white">
+                    <option value="active">Status: Active</option>
+                    <option value="archived">Status: Archived</option>
+                    <option value="spam">Status: Spam</option>
+                </select>
+                <button type="button" onclick="openEditCandidateModal()" class="px-3.5 py-2 bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl hover:bg-slate-50">
+                    Edit Info
+                </button>
+                <button type="button" onclick="openInterviewModal()" class="px-3.5 py-2 bg-indigo-50 text-indigo-700 border border-indigo-200/80 text-xs font-semibold rounded-xl hover:bg-indigo-100">
+                    + Schedule Interview
+                </button>
+                <button type="button" onclick="openStageModal()" class="px-4 py-2 bg-primary-600 text-white text-xs font-semibold rounded-xl hover:bg-primary-700 shadow-sm">
+                    Change Stage
+                </button>
+                <button type="button" onclick="openModal('delete-app-modal')" class="px-3 py-2 bg-rose-50 text-rose-700 border border-rose-200/80 text-xs font-semibold rounded-xl hover:bg-rose-100">
+                    Delete
+                </button>
+            </div>
+        </div>
+
+        <!-- Visual Pipeline Stepper -->
+        <div class="pt-4 border-t border-slate-100 overflow-x-auto">
+            <div id="pipeline-stepper" class="flex items-center gap-1.5 min-w-max"></div>
+        </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left Column -->
+        <div class="lg:col-span-2 space-y-6">
+            <div class="bg-white rounded-2xl shadow-2xs border border-slate-200/80 p-6">
+                <h2 class="text-base font-bold text-slate-900 mb-4">Candidate Profile</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="candidate-info"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-2xs border border-slate-200/80 p-6">
+                <h2 class="text-base font-bold text-slate-900 mb-4">Documents</h2>
+                <div class="space-y-4" id="documents-section"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-2xs border border-slate-200/80 p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">Interview Schedule & Timeline</h2>
+                        <p class="text-xs text-slate-500">Scheduled rounds & direct invitations</p>
+                    </div>
+                    <button type="button" onclick="openInterviewModal()" class="px-3 py-1.5 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700 shadow-2xs">+ Schedule Interview</button>
+                </div>
+                <div class="divide-y divide-slate-100" id="interviews-timeline"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-2xs border border-slate-200/80 p-6">
+                <h2 class="text-base font-bold text-slate-900 mb-4">Stage Audit History</h2>
+                <div class="space-y-4" id="stage-history"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-2xs border border-slate-200/80 p-6">
+                <h2 class="text-base font-bold text-slate-900 mb-4">Simulated Email Notifications</h2>
+                <div class="divide-y divide-slate-100" id="email-logs"></div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="space-y-6">
+            <div class="bg-white rounded-2xl shadow-2xs border border-slate-200/80 p-6">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Current Stage</h2>
+                <div class="py-1">
+                    <span class="stage-badge text-sm px-4 py-1.5" id="current-stage-badge">Loading...</span>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100 space-y-2 text-sm">
+                    <div class="flex justify-between"><span class="text-slate-500">Role</span><span class="font-semibold text-slate-900 text-right" id="job-title"></span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Department</span><span class="font-medium text-slate-800" id="job-department"></span></div>
+                    <div class="flex justify-between"><span class="text-slate-500">Applied</span><span class="font-medium text-slate-800" id="applied-date"></span></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-2xs border border-slate-200/80 p-6">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Tags</h2>
+                    <button type="button" onclick="openTagModal()" class="text-xs font-semibold text-primary-600 hover:text-primary-800">Manage</button>
+                </div>
+                <div class="flex flex-wrap gap-2" id="tags-container"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-2xs border border-slate-200/80 p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Notes</h2>
+                    <button type="button" onclick="openNoteModal()" class="text-xs font-semibold text-primary-600 hover:text-primary-800">+ Add Note</button>
+                </div>
+                <div class="space-y-3" id="notes-container"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stage Modal -->
+<div id="stage-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4" role="dialog">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900">Change Stage</h3>
+            <button type="button" onclick="closeModal('stage-modal')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center">&times;</button>
+        </div>
+        <div class="p-6 space-y-4">
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">New Stage</label>
+                <select id="modal-stage-select" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-white"></select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Reason (optional)</label>
+                <textarea id="modal-reason" rows="3" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm" placeholder="Reason for transition..."></textarea>
+            </div>
+            <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                <input type="checkbox" id="detail-notify-candidate" class="h-4 w-4 text-primary-600 rounded" checked>
+                Log simulated candidate notification email
+            </label>
+            <div class="flex justify-end gap-2.5 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeModal('stage-modal')" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl">Cancel</button>
+                <button type="button" onclick="confirmStageChange()" class="px-4 py-2 text-sm font-semibold text-white bg-primary-600 rounded-xl hover:bg-primary-700 shadow-sm">Update Stage</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add / Edit Note Modal -->
+<div id="note-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4" role="dialog">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900" id="note-modal-title">Add Note</h3>
+            <button type="button" onclick="closeModal('note-modal')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center">&times;</button>
+        </div>
+        <div class="p-6 space-y-4">
+            <input type="hidden" id="edit-note-id">
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Content</label>
+                <textarea id="note-content" rows="4" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm"></textarea>
+            </div>
+            <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                <input type="checkbox" id="note-is-internal" class="h-4 w-4 text-primary-600 rounded" checked>
+                Internal note (uncheck for candidate-facing)
+            </label>
+            <div class="flex justify-end gap-2.5 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeModal('note-modal')" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl">Cancel</button>
+                <button type="button" onclick="saveNote()" class="px-4 py-2 text-sm font-semibold text-white bg-primary-600 rounded-xl hover:bg-primary-700 shadow-sm">Save Note</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Candidate Info Modal -->
+<div id="edit-candidate-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4" role="dialog">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900">Edit Candidate Info</h3>
+            <button type="button" onclick="closeModal('edit-candidate-modal')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center">&times;</button>
+        </div>
+        <form id="edit-candidate-form" class="p-6 space-y-4">
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Name *</label>
+                <input type="text" id="edit-name" required class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Email *</label>
+                <input type="email" id="edit-email" required class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Phone</label>
+                <input type="text" id="edit-phone" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Cover Letter</label>
+                <textarea id="edit-cover-letter" rows="3" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm"></textarea>
+            </div>
+            <div class="flex justify-end gap-2.5 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeModal('edit-candidate-modal')" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl">Cancel</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-primary-600 rounded-xl hover:bg-primary-700 shadow-sm">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tag Modal -->
+<div id="tag-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4" role="dialog">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900">Manage Tags</h3>
+            <button type="button" onclick="closeModal('tag-modal')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center">&times;</button>
+        </div>
+        <div class="p-6 space-y-4">
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Current Tags</label>
+                <div id="detail-current-tags" class="flex flex-wrap gap-2 min-h-[36px]"></div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Add Tag</label>
+                <select id="detail-available-tags" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-white">
+                    <option value="">Select a tag...</option>
+                </select>
+            </div>
+            <div class="flex justify-end pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeModal('tag-modal')" class="px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl">Done</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Schedule Interview Modal -->
+<div id="interview-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4" role="dialog">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full max-h-[90vh] overflow-y-auto">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900">Schedule Interview & Send Invitation</h3>
+            <button type="button" onclick="closeModal('interview-modal')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center">&times;</button>
+        </div>
+        <form id="interview-form" class="p-6 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Interview Type *</label>
+                    <select id="iv-type" required class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-white">
+                        <option value="phone_interview">Phone Interview</option>
+                        <option value="technical_interview" selected>Technical Interview</option>
+                        <option value="onsite_interview">Onsite Interview</option>
+                        <option value="hr_interview">HR Interview</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Duration *</label>
+                    <select id="iv-duration" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-white">
+                        <option value="30">30 minutes</option>
+                        <option value="45" selected>45 minutes</option>
+                        <option value="60">60 minutes</option>
+                        <option value="90">90 minutes</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Date & Time *</label>
+                    <input type="datetime-local" id="iv-datetime" required class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Interviewer Name *</label>
+                    <input type="text" id="iv-interviewer" required class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm" placeholder="e.g., Arnav Mehta">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Video Link / Location</label>
+                <input type="text" id="iv-link" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm" placeholder="https://meet.google.com/...">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Notes</label>
+                <textarea id="iv-notes" rows="2" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm" placeholder="Agenda or prep instructions..."></textarea>
+            </div>
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2">
+                <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                    <input type="checkbox" id="iv-send-invite" class="h-4 w-4 text-primary-600 rounded" checked>
+                    Send invitation email directly to applicant
+                </label>
+                <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                    <input type="checkbox" id="iv-sync-stage" class="h-4 w-4 text-primary-600 rounded" checked>
+                    Update application stage to match interview type
+                </label>
+            </div>
+            <div class="flex justify-end gap-2.5 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeModal('interview-modal')" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl">Cancel</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 shadow-sm">Schedule & Invite</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="delete-app-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4" role="dialog">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full">
+        <div class="px-6 py-4 border-b border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900">Delete Application</h3>
+        </div>
+        <div class="p-6 space-y-4">
+            <p class="text-sm text-slate-600">Are you sure you want to permanently delete this application?</p>
+            <div class="flex justify-end gap-2.5 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeModal('delete-app-modal')" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl">Cancel</button>
+                <button type="button" onclick="deleteApplication()" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 rounded-xl hover:bg-rose-700">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const appId = parseInt(window.location.pathname.split('/').pop());
+    let currentApp = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        await Promise.all([loadApplicationDetail(), loadAllTags()]);
+        document.getElementById('detail-available-tags').addEventListener('change', addTagToApplication);
+        document.getElementById('edit-candidate-form').addEventListener('submit', saveCandidateInfo);
+        document.getElementById('interview-form').addEventListener('submit', submitInterview);
+    });
+
+    async function loadAllTags() {
+        const res = await fetch('/api/tags');
+        const tags = await res.json();
+        const select = document.getElementById('detail-available-tags');
+        tags.forEach(tag => {
+            const opt = document.createElement('option');
+            opt.value = tag.id;
+            opt.textContent = tag.name;
+            select.appendChild(opt);
+        });
+    }
+
+    async function loadApplicationDetail() {
+        const response = await fetch(`/api/applications/${appId}`);
+        if (!response.ok) {
+            if (response.status === 404) window.location.href = '/applications';
+            return;
+        }
+        currentApp = await response.json();
+        renderApplicationDetail(currentApp);
+    }
+
+    function renderApplicationDetail(app) {
+        document.getElementById('candidate-name').textContent = app.name;
+        document.getElementById('candidate-email').textContent = app.email;
+        document.getElementById('candidate-avatar').textContent = app.name.charAt(0).toUpperCase();
+        document.getElementById('detail-status-select').value = app.status;
+
+        // Visual Pipeline Stepper
+        const stepper = document.getElementById('pipeline-stepper');
+        const flow = (app.valid_stages || []).filter(s => s !== 'rejected' && s !== 'withdrawn');
+        const curIdx = flow.indexOf(app.current_stage);
+        stepper.innerHTML = flow.map((st, idx) => {
+            const isCurrent = st === app.current_stage;
+            const isPast = curIdx > -1 && idx < curIdx;
+            const cls = isCurrent
+                ? 'bg-primary-600 text-white shadow-sm'
+                : isPast
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    : 'bg-slate-100 text-slate-500';
+            return `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${cls}">${escapeHtml(formatStage(st))}</span>`;
+        }).join('<span class="text-slate-300 text-xs">&rarr;</span>') +
+        (app.current_stage === 'rejected' || app.current_stage === 'withdrawn'
+            ? `<span class="ml-2 stage-badge stage-${escapeHtml(app.current_stage)}">${escapeHtml(formatStage(app.current_stage))}</span>`
+            : '');
+
+        document.getElementById('candidate-info').innerHTML = `
+            <div class="p-3 bg-slate-50/70 rounded-xl"><p class="text-[11px] font-semibold uppercase text-slate-400">Name</p><p class="font-semibold text-slate-900 text-sm mt-0.5">${escapeHtml(app.name)}</p></div>
+            <div class="p-3 bg-slate-50/70 rounded-xl"><p class="text-[11px] font-semibold uppercase text-slate-400">Email</p><p class="font-semibold text-slate-900 text-sm mt-0.5">${escapeHtml(app.email)}</p></div>
+            <div class="p-3 bg-slate-50/70 rounded-xl"><p class="text-[11px] font-semibold uppercase text-slate-400">Phone</p><p class="font-semibold text-slate-900 text-sm mt-0.5">${escapeHtml(app.phone || 'Not provided')}</p></div>
+            <div class="p-3 bg-slate-50/70 rounded-xl"><p class="text-[11px] font-semibold uppercase text-slate-400">Source</p><p class="font-semibold text-slate-900 text-sm mt-0.5">${escapeHtml(app.source || 'website')}</p></div>
+            <div class="p-3 bg-slate-50/70 rounded-xl"><p class="text-[11px] font-semibold uppercase text-slate-400">Applied</p><p class="font-semibold text-slate-900 text-sm mt-0.5">${formatDateTime(app.applied_at)}</p></div>
+            <div class="p-3 bg-slate-50/70 rounded-xl"><p class="text-[11px] font-semibold uppercase text-slate-400">Last Updated</p><p class="font-semibold text-slate-900 text-sm mt-0.5">${formatDateTime(app.updated_at)}</p></div>
+        `;
+
+        const docsContainer = document.getElementById('documents-section');
+        let docsHtml = '';
+        if (app.resume_filename || app.resume_path) {
+            docsHtml += `
+                <div class="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200/80">
+                    <div>
+                        <p class="font-semibold text-slate-900 text-sm">${escapeHtml(app.resume_filename || 'Attached Resume')}</p>
+                        <p class="text-xs text-slate-500">Candidate Resume</p>
+                    </div>
+                    <a href="/api/applications/${app.id}/resume" target="_blank" class="px-3.5 py-1.5 text-xs font-semibold text-primary-700 bg-primary-50 rounded-lg hover:bg-primary-100">View / Download</a>
+                </div>
+            `;
+        }
+        if (app.cover_letter) {
+            docsHtml += `
+                <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/80">
+                    <p class="font-semibold text-slate-900 text-sm mb-2">Cover Letter</p>
+                    <div class="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">${escapeHtml(app.cover_letter)}</div>
+                </div>
+            `;
+        }
+        docsContainer.innerHTML = docsHtml || '<p class="text-slate-400 text-center py-6 text-sm">No documents uploaded</p>';
+
+        const badge = document.getElementById('current-stage-badge');
+        badge.textContent = formatStage(app.current_stage);
+        badge.className = `stage-badge text-sm px-4 py-1.5 stage-${escapeHtml(app.current_stage)}`;
+
+        document.getElementById('job-title').textContent = app.job?.title || 'Unknown';
+        document.getElementById('job-department').textContent = app.job?.department || 'Unknown';
+        document.getElementById('applied-date').textContent = formatDate(app.applied_at);
+
+        const tagsContainer = document.getElementById('tags-container');
+        tagsContainer.innerHTML = app.tags.length
+            ? app.tags.map(t => `<span class="px-3 py-1 text-xs font-semibold rounded-full" style="background-color: ${escapeHtml(t.color)}18; color: ${escapeHtml(t.color)}">${escapeHtml(t.name)}</span>`).join('')
+            : '<span class="text-xs text-slate-400">No tags assigned</span>';
+
+        const ivEl = document.getElementById('interviews-timeline');
+        ivEl.innerHTML = (app.interviews && app.interviews.length)
+            ? app.interviews.map(iv => `
+                <div class="py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="stage-badge stage-${escapeHtml(iv.interview_type)}">${escapeHtml(formatStage(iv.interview_type))}</span>
+                            <span class="px-2 py-0.5 text-xs font-semibold rounded-full ${iv.status === 'scheduled' ? 'bg-sky-100 text-sky-700' : iv.status === 'completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${escapeHtml(iv.status)}</span>
+                            ${iv.invitation_sent ? '<span class="text-[11px] text-slate-400">Invite sent</span>' : ''}
+                        </div>
+                        <p class="text-xs text-slate-600">${formatDateTime(iv.scheduled_at)} (${iv.duration_minutes} mins) &bull; Interviewer: <strong>${escapeHtml(iv.interviewer_name)}</strong></p>
+                        ${iv.meeting_link ? `<a href="${escapeHtml(iv.meeting_link)}" target="_blank" class="text-xs font-medium text-primary-600 hover:underline block">${escapeHtml(iv.meeting_link)}</a>` : ''}
+                        ${iv.notes ? `<p class="text-xs text-slate-500">${escapeHtml(iv.notes)}</p>` : ''}
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-semibold flex-shrink-0">
+                        ${iv.status === 'scheduled' ? `
+                            <button type="button" onclick="setInterviewStatus(${iv.id}, 'completed')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100">Complete</button>
+                            <button type="button" onclick="setInterviewStatus(${iv.id}, 'canceled')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100">Cancel</button>
+                        ` : ''}
+                        <button type="button" onclick="deleteInterview(${iv.id})" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Delete</button>
+                    </div>
+                </div>
+            `).join('')
+            : '<p class="text-slate-400 text-center py-6 text-sm">No interviews scheduled yet</p>';
+
+        const historyEl = document.getElementById('stage-history');
+        historyEl.innerHTML = app.stage_history.length
+            ? app.stage_history.map(entry => `
+                <div class="relative pl-6 pb-4 border-l-2 border-slate-200 last:border-transparent last:pb-0">
+                    <span class="w-2.5 h-2.5 rounded-full bg-primary-600 ring-4 ring-white absolute -left-[6px] top-1"></span>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-semibold text-slate-900 text-sm">${escapeHtml(formatStage(entry.to_stage))}</span>
+                        <span class="text-xs text-slate-400">${formatDateTime(entry.changed_at)}</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Changed by ${escapeHtml(entry.changed_by)}${entry.from_stage ? ` from ${escapeHtml(formatStage(entry.from_stage))}` : ''}${entry.reason ? ` &bull; ${escapeHtml(entry.reason)}` : ''}
+                    </p>
+                </div>
+            `).join('')
+            : '<p class="text-slate-400 text-center py-6 text-sm">No stage history</p>';
+
+        const emailEl = document.getElementById('email-logs');
+        emailEl.innerHTML = app.email_logs.length
+            ? app.email_logs.map(em => `
+                <div class="py-3.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-semibold text-slate-900 text-sm">${escapeHtml(em.subject)}</span>
+                        <span class="text-xs text-slate-400">${formatDateTime(em.created_at)}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1.5 p-3 bg-slate-50 rounded-xl border border-slate-200/70 whitespace-pre-wrap">${escapeHtml(em.body)}</p>
+                </div>
+            `).join('')
+            : '<p class="text-slate-400 text-center py-6 text-sm">No simulated emails logged</p>';
+
+        const notesEl = document.getElementById('notes-container');
+        notesEl.innerHTML = app.notes.length
+            ? app.notes.map(note => `
+                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-2 mb-1">
+                                <span class="font-semibold text-slate-900 text-xs">${escapeHtml(note.author)}</span>
+                                <span class="text-[11px] text-slate-400">${formatDateTime(note.created_at)}</span>
+                                ${!note.is_internal ? '<span class="px-1.5 py-0.5 text-[10px] font-semibold bg-sky-100 text-sky-700 rounded">Candidate-facing</span>' : ''}
+                            </div>
+                            <p class="text-sm text-slate-700 whitespace-pre-wrap">${escapeHtml(note.content)}</p>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0 text-xs font-medium">
+                            <button type="button" onclick="openNoteModal(${note.id})" class="text-primary-600 hover:underline">Edit</button>
+                            <button type="button" onclick="deleteNote(${note.id})" class="text-rose-600 hover:underline">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('')
+            : '<p class="text-slate-400 text-center py-6 text-sm">No notes yet</p>';
+    }
+
+    function openInterviewModal() {
+        document.getElementById('interview-form').reset();
+        const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+        tomorrow.setMinutes(0, 0, 0);
+        document.getElementById('iv-datetime').value = tomorrow.toISOString().slice(0, 16);
+        document.getElementById('iv-send-invite').checked = true;
+        document.getElementById('iv-sync-stage').checked = true;
+        openModal('interview-modal');
+    }
+
+    async function submitInterview(e) {
+        e.preventDefault();
+        const payload = {
+            interview_type: document.getElementById('iv-type').value,
+            scheduled_at: document.getElementById('iv-datetime').value,
+            duration_minutes: parseInt(document.getElementById('iv-duration').value),
+            interviewer_name: document.getElementById('iv-interviewer').value.trim(),
+            meeting_link: document.getElementById('iv-link').value.trim() || null,
+            notes: document.getElementById('iv-notes').value.trim() || null,
+            send_invitation: document.getElementById('iv-send-invite').checked,
+            sync_stage: document.getElementById('iv-sync-stage').checked,
+        };
+        const res = await fetch(`/api/applications/${appId}/interviews`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            return showToast(err.detail || 'Failed to schedule interview', 'error');
+        }
+        closeModal('interview-modal');
+        showToast('Interview scheduled & invitation logged!');
+        loadApplicationDetail();
+    }
+
+    async function setInterviewStatus(interviewId, status) {
+        const res = await fetch(`/api/interviews/${interviewId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status, notify_candidate: status === 'canceled' })
+        });
+        if (!res.ok) return showToast('Failed to update interview', 'error');
+        showToast(`Interview marked ${status}`);
+        loadApplicationDetail();
+    }
+
+    async function deleteInterview(interviewId) {
+        const res = await fetch(`/api/interviews/${interviewId}`, { method: 'DELETE' });
+        if (!res.ok) return showToast('Failed to delete interview', 'error');
+        showToast('Interview deleted');
+        loadApplicationDetail();
+    }
+
+    function openStageModal() {
+        if (!currentApp) return;
+        const select = document.getElementById('modal-stage-select');
+        select.innerHTML = '';
+        const stages = currentApp.valid_stages?.length ? currentApp.valid_stages : Object.keys(STAGE_LABELS);
+        stages.forEach(st => {
+            const opt = document.createElement('option');
+            opt.value = st;
+            opt.textContent = formatStage(st);
+            if (st === currentApp.current_stage) opt.selected = true;
+            select.appendChild(opt);
+        });
+        document.getElementById('modal-reason').value = '';
+        document.getElementById('detail-notify-candidate').checked = true;
+        openModal('stage-modal');
+    }
+
+    async function confirmStageChange() {
+        const newStage = document.getElementById('modal-stage-select').value;
+        const reason = document.getElementById('modal-reason').value.trim() || null;
+        const notifyCandidate = document.getElementById('detail-notify-candidate').checked;
+        const res = await fetch(`/api/applications/${appId}/stage`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ new_stage: newStage, reason, notify_candidate: notifyCandidate })
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            return showToast(err.detail || 'Failed to update stage', 'error');
+        }
+        closeModal('stage-modal');
+        showToast(`Moved to ${formatStage(newStage)}`);
+        loadApplicationDetail();
+    }
+
+    function openNoteModal(noteId = null) {
+        document.getElementById('edit-note-id').value = noteId || '';
+        if (noteId && currentApp) {
+            const note = currentApp.notes.find(n => n.id === noteId);
+            document.getElementById('note-modal-title').textContent = 'Edit Note';
+            document.getElementById('note-content').value = note ? note.content : '';
+            document.getElementById('note-is-internal').checked = note ? Boolean(note.is_internal) : true;
+        } else {
+            document.getElementById('note-modal-title').textContent = 'Add Note';
+            document.getElementById('note-content').value = '';
+            document.getElementById('note-is-internal').checked = true;
+        }
+        openModal('note-modal');
+    }
+
+    async function saveNote() {
+        const noteId = document.getElementById('edit-note-id').value;
+        const content = document.getElementById('note-content').value.trim();
+        const isInternal = document.getElementById('note-is-internal').checked;
+        if (!content) return showToast('Note content is required', 'warning');
+
+        const res = await fetch(noteId ? `/api/notes/${noteId}` : `/api/applications/${appId}/notes`, {
+            method: noteId ? 'PATCH' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ content, is_internal: isInternal })
+        });
+        if (!res.ok) return showToast('Failed to save note', 'error');
+        closeModal('note-modal');
+        showToast(noteId ? 'Note updated' : 'Note added');
+        loadApplicationDetail();
+    }
+
+    async function deleteNote(noteId) {
+        const res = await fetch(`/api/notes/${noteId}`, { method: 'DELETE' });
+        if (!res.ok) return showToast('Failed to delete note', 'error');
+        showToast('Note deleted');
+        loadApplicationDetail();
+    }
+
+    function openEditCandidateModal() {
+        if (!currentApp) return;
+        document.getElementById('edit-name').value = currentApp.name;
+        document.getElementById('edit-email').value = currentApp.email;
+        document.getElementById('edit-phone').value = currentApp.phone || '';
+        document.getElementById('edit-cover-letter').value = currentApp.cover_letter || '';
+        openModal('edit-candidate-modal');
+    }
+
+    async function saveCandidateInfo(e) {
+        e.preventDefault();
+        const payload = {
+            name: document.getElementById('edit-name').value.trim(),
+            email: document.getElementById('edit-email').value.trim(),
+            phone: document.getElementById('edit-phone').value.trim() || null,
+            cover_letter: document.getElementById('edit-cover-letter').value.trim() || null
+        };
+        const res = await fetch(`/api/applications/${appId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            return showToast(err.detail || 'Failed to update candidate', 'error');
+        }
+        closeModal('edit-candidate-modal');
+        showToast('Candidate info updated');
+        loadApplicationDetail();
+    }
+
+    async function updateStatus(status) {
+        const res = await fetch(`/api/applications/${appId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status })
+        });
+        if (!res.ok) return showToast('Failed to update status', 'error');
+        showToast(`Status set to ${status}`);
+        loadApplicationDetail();
+    }
+
+    async function deleteApplication() {
+        const res = await fetch(`/api/applications/${appId}`, { method: 'DELETE' });
+        if (!res.ok) return showToast('Failed to delete application', 'error');
+        window.location.href = '/applications';
+    }
+
+    function openTagModal() {
+        document.getElementById('detail-available-tags').value = '';
+        renderModalTags();
+        openModal('tag-modal');
+    }
+
+    function renderModalTags() {
+        const container = document.getElementById('detail-current-tags');
+        if (!currentApp || !currentApp.tags.length) {
+            container.innerHTML = '<span class="text-xs text-slate-400">No tags assigned</span>';
+            return;
+        }
+        container.innerHTML = currentApp.tags.map(tag => `
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-full" style="background-color: ${escapeHtml(tag.color)}18; color: ${escapeHtml(tag.color)}">
+                ${escapeHtml(tag.name)}
+                <button type="button" onclick="removeTag(${tag.id})" class="ml-1 font-bold hover:opacity-70">&times;</button>
+            </span>
+        `).join('');
+    }
+
+    async function addTagToApplication() {
+        const tagId = document.getElementById('detail-available-tags').value;
+        if (!tagId) return;
+        const res = await fetch(`/api/applications/${appId}/tags/${tagId}`, { method: 'POST' });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            return showToast(err.detail || 'Failed to add tag', 'warning');
+        }
+        document.getElementById('detail-available-tags').value = '';
+        await loadApplicationDetail();
+        renderModalTags();
+        showToast('Tag added');
+    }
+
+    async function removeTag(tagId) {
+        const res = await fetch(`/api/applications/${appId}/tags/${tagId}`, { method: 'DELETE' });
+        if (!res.ok) return showToast('Failed to remove tag', 'error');
+        await loadApplicationDetail();
+        renderModalTags();
+        showToast('Tag removed');
+    }
+</script>
+{% endblock %}

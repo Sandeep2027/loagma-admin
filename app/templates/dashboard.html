@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Loagma Admin{% endblock %}
+
+{% block content %}
+<div class="space-y-7">
+    <!-- Hero Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Hiring Overview</h1>
+            <p class="text-slate-500 mt-1 text-sm">Real-time pipeline funnel, upcoming interviews, and candidate velocity</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+            <a href="/board" class="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-xl hover:bg-slate-50 shadow-2xs transition-colors">
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7"/>
+                </svg>
+                Kanban Board
+            </a>
+            <a href="/interviews" class="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-xl hover:bg-slate-50 shadow-2xs transition-colors">
+                <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                Interviews
+            </a>
+            <a href="/applications" class="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 text-white text-sm font-semibold rounded-xl hover:bg-primary-700 transition-colors shadow-sm">
+                View Applications
+            </a>
+        </div>
+    </div>
+
+    <!-- Executive KPI Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:border-slate-300 transition-colors">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Applicants</span>
+                <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </span>
+            </div>
+            <p class="text-3xl font-extrabold tracking-tight text-slate-900 mt-3" id="stat-total">-</p>
+            <p class="text-xs text-slate-500 mt-1"><span class="font-semibold text-emerald-600" id="stat-recent">0</span> applied last 7 days</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:border-amber-200 transition-colors">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">In Pipeline</span>
+                <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </span>
+            </div>
+            <p class="text-3xl font-extrabold tracking-tight text-amber-600 mt-3" id="stat-pipeline">-</p>
+            <p class="text-xs text-slate-500 mt-1"><span class="font-semibold text-slate-700" id="stat-upcoming">0</span> upcoming interviews</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:border-emerald-200 transition-colors">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Hired</span>
+                <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </span>
+            </div>
+            <p class="text-3xl font-extrabold tracking-tight text-emerald-600 mt-3" id="stat-hired">-</p>
+            <p class="text-xs text-slate-500 mt-1">Offers accepted</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:border-rose-200 transition-colors">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Closed / Rejected</span>
+                <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </span>
+            </div>
+            <p class="text-3xl font-extrabold tracking-tight text-rose-600 mt-3" id="stat-rejected">-</p>
+            <p class="text-xs text-slate-500 mt-1">Rejected or withdrawn</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:border-primary-200 transition-colors">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Avg. Time to Hire</span>
+                <span class="w-8 h-8 rounded-lg bg-primary-50 text-primary-600 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </span>
+            </div>
+            <p class="text-3xl font-extrabold tracking-tight text-primary-600 mt-3" id="stat-tth">-</p>
+            <p class="text-xs text-slate-500 mt-1"><span class="font-semibold text-slate-700" id="stat-jobs">0</span> active open roles</p>
+        </div>
+    </div>
+
+    <!-- Pipeline Funnel -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+                <h2 class="text-base font-bold text-slate-900">Pipeline Funnel by Stage</h2>
+                <p class="text-xs text-slate-500">Click any stage bar to filter candidates in that stage</p>
+            </div>
+            <a href="/board" class="text-xs font-semibold text-primary-600 hover:text-primary-700">Open Board &rarr;</a>
+        </div>
+        <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-4" id="pipeline-chart">
+            <div class="col-span-full text-center py-8 text-slate-400 text-sm">Loading pipeline...</div>
+        </div>
+    </div>
+
+    <!-- Bottom Three-Column Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Upcoming Interviews Widget -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Upcoming Interviews</h2>
+                    <p class="text-xs text-slate-500">Next scheduled sessions</p>
+                </div>
+                <a href="/interviews" class="text-xs font-semibold text-primary-600 hover:text-primary-700">Schedule &rarr;</a>
+            </div>
+            <div class="divide-y divide-slate-100 flex-1" id="upcoming-interviews">
+                <div class="text-center py-10 text-slate-400 text-sm">Loading interviews...</div>
+            </div>
+        </div>
+
+        <!-- Applications by Job -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Applications by Role</h2>
+                    <p class="text-xs text-slate-500">Active volume per posting</p>
+                </div>
+                <a href="/jobs" class="text-xs font-semibold text-primary-600 hover:text-primary-700">Manage Jobs &rarr;</a>
+            </div>
+            <div class="p-6 space-y-3.5 flex-1 max-h-[380px] overflow-y-auto" id="jobs-chart">
+                <div class="text-center py-10 text-slate-400 text-sm">Loading roles...</div>
+            </div>
+        </div>
+
+        <!-- Recent Applications -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Recent Applications</h2>
+                    <p class="text-xs text-slate-500">Latest incoming candidates</p>
+                </div>
+                <a href="/applications" class="text-xs font-semibold text-primary-600 hover:text-primary-700">See All &rarr;</a>
+            </div>
+            <div class="divide-y divide-slate-100 flex-1" id="recent-activity">
+                <div class="text-center py-10 text-slate-400 text-sm">Loading recent activity...</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function loadDashboard() {
+        try {
+            const response = await fetch('/api/dashboard/stats');
+            if (!response.ok) throw new Error('Stats request failed');
+            const data = await response.json();
+
+            document.getElementById('stat-total').textContent = data.total_applications;
+            document.getElementById('stat-recent').textContent = data.recent_applications;
+            document.getElementById('stat-hired').textContent = data.by_stage.hired || 0;
+            document.getElementById('stat-rejected').textContent = (data.by_stage.rejected || 0) + (data.by_stage.withdrawn || 0);
+            document.getElementById('stat-jobs').textContent = data.active_jobs || 0;
+            document.getElementById('stat-upcoming').textContent = data.upcoming_interviews_count || 0;
+            document.getElementById('stat-tth').textContent = data.avg_time_to_hire !== null ? `${data.avg_time_to_hire}d` : 'N/A';
+
+            const terminalStages = ['hired', 'rejected', 'withdrawn'];
+            let pipeline = 0;
+            for (const [stage, count] of Object.entries(data.by_stage)) {
+                if (!terminalStages.includes(stage)) pipeline += count;
+            }
+            document.getElementById('stat-pipeline').textContent = pipeline;
+
+            renderPipelineChart(data.by_stage, data.total_applications);
+            renderJobsChart(data.by_job);
+            loadRecentActivity();
+            loadUpcomingInterviews();
+        } catch (error) {
+            console.error(error);
+            showToast('Failed to load dashboard stats', 'error');
+        }
+    }
+
+    function renderPipelineChart(byStage, total) {
+        const container = document.getElementById('pipeline-chart');
+        const stages = [
+            { key: 'applied', label: 'Applied', color: '#64748b' },
+            { key: 'screening', label: 'Screening', color: '#3b82f6' },
+            { key: 'phone_interview', label: 'Phone Interview', color: '#6366f1' },
+            { key: 'technical_interview', label: 'Technical Interview', color: '#8b5cf6' },
+            { key: 'onsite_interview', label: 'Onsite Interview', color: '#f97316' },
+            { key: 'hr_interview', label: 'HR Interview', color: '#0d9488' },
+            { key: 'offer', label: 'Offer', color: '#10b981' },
+            { key: 'hired', label: 'Hired', color: '#059669' },
+            { key: 'rejected', label: 'Rejected', color: '#ef4444' },
+            { key: 'withdrawn', label: 'Withdrawn', color: '#94a3b8' },
+        ];
+        const maxCount = Math.max(...Object.values(byStage), 1);
+
+        container.innerHTML = stages.map(s => {
+            const count = byStage[s.key] || 0;
+            const width = (count / maxCount) * 100;
+            const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+            return `
+                <a href="/applications?stage=${encodeURIComponent(s.key)}" class="block group p-2 -m-2 rounded-xl hover:bg-slate-50 transition-colors">
+                    <div class="flex justify-between items-center text-sm mb-1.5">
+                        <span class="font-medium text-slate-700 group-hover:text-primary-600 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full" style="background-color: ${s.color}"></span>
+                            ${s.label}
+                        </span>
+                        <span class="text-xs text-slate-500 font-semibold">${count} <span class="text-slate-400 font-normal">(${pct}%)</span></span>
+                    </div>
+                    <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full transition-all duration-500" style="width: ${width}%; background-color: ${s.color}"></div>
+                    </div>
+                </a>
+            `;
+        }).join('');
+    }
+
+    function renderJobsChart(byJob) {
+        const container = document.getElementById('jobs-chart');
+        if (!byJob.length) {
+            container.innerHTML = '<p class="text-center text-slate-500 py-8 text-sm">No job data available</p>';
+            return;
+        }
+        const maxCount = Math.max(...byJob.map(j => j.count), 1);
+        container.innerHTML = byJob.map(job => {
+            const width = (job.count / maxCount) * 100;
+            return `
+                <div>
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="font-medium text-slate-700 truncate pr-2">${escapeHtml(job.job)}</span>
+                        <span class="text-slate-600 font-semibold whitespace-nowrap">${job.count}</span>
+                    </div>
+                    <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full bg-gradient-to-r from-primary-500 to-indigo-400 transition-all duration-500" style="width: ${width}%"></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    async function loadRecentActivity() {
+        try {
+            const response = await fetch('/api/applications?page_size=5&sort_by=applied_at&sort_order=desc');
+            const data = await response.json();
+            const container = document.getElementById('recent-activity');
+            if (!data.applications.length) {
+                container.innerHTML = '<p class="text-center text-slate-500 py-8 text-sm">No recent applications</p>';
+                return;
+            }
+            container.innerHTML = data.applications.map(app => `
+                <a href="/applications/${app.id}" class="block px-5 py-3.5 hover:bg-slate-50/80 transition-colors">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 bg-gradient-to-br from-primary-100 to-indigo-100 text-primary-700 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-xs ring-1 ring-primary-200/60">
+                                ${escapeHtml(app.name.charAt(0).toUpperCase())}
+                            </div>
+                            <div class="min-w-0">
+                                <p class="font-semibold text-slate-900 text-sm truncate">${escapeHtml(app.name)}</p>
+                                <p class="text-xs text-slate-500 truncate">${escapeHtml(app.job?.title || 'Unknown Job')}</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-end gap-1 flex-shrink-0">
+                            <span class="stage-badge stage-${escapeHtml(app.current_stage)}">${escapeHtml(formatStage(app.current_stage))}</span>
+                            <span class="text-[11px] text-slate-400">${formatDate(app.applied_at)}</span>
+                        </div>
+                    </div>
+                </a>
+            `).join('');
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    async function loadUpcomingInterviews() {
+        try {
+            const res = await fetch('/api/interviews?upcoming_only=true&limit=5');
+            const rows = await res.json();
+            const container = document.getElementById('upcoming-interviews');
+            if (!rows.length) {
+                container.innerHTML = '<p class="text-center text-slate-500 py-10 text-sm">No upcoming interviews scheduled</p>';
+                return;
+            }
+            container.innerHTML = rows.map(iv => {
+                const d = new Date(iv.scheduled_at);
+                const mon = d.toLocaleDateString('en-US', { month: 'short' });
+                const day = d.getDate();
+                return `
+                    <div class="px-5 py-4 hover:bg-slate-50/80 transition-colors">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-indigo-50 border border-indigo-100 flex flex-col items-center justify-center flex-shrink-0">
+                                <span class="text-[10px] font-bold uppercase text-indigo-500 leading-none">${mon}</span>
+                                <span class="text-sm font-extrabold text-indigo-700 leading-tight">${day}</span>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <a href="/applications/${iv.application_id}" class="font-semibold text-slate-900 hover:text-primary-600 text-sm truncate">${escapeHtml(iv.candidate_name)}</a>
+                                    <span class="stage-badge stage-${escapeHtml(iv.interview_type)}">${escapeHtml(formatStage(iv.interview_type))}</span>
+                                </div>
+                                <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(iv.job_title || '')} &bull; ${escapeHtml(iv.interviewer_name)}</p>
+                                <div class="flex items-center gap-3 mt-1.5 text-[11px] text-slate-400">
+                                    <span>${d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })} (${iv.duration_minutes}m)</span>
+                                    ${iv.meeting_link ? `<a href="${escapeHtml(iv.meeting_link)}" target="_blank" class="text-primary-600 font-semibold hover:underline">Join Link &rarr;</a>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadDashboard);
+</script>
+{% endblock %}

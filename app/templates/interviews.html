@@ -1,0 +1,445 @@
+{% extends "base.html" %}
+
+{% block title %}Interview Scheduling - Loagma Admin{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Interview Scheduling & Invitations</h1>
+            <p class="text-slate-500 mt-1 text-sm">Filter by job title to view applicants, stage progress, and send direct interview invitations</p>
+        </div>
+        <div class="inline-flex items-center gap-1 bg-white border border-slate-200/90 rounded-xl p-1 shadow-2xs">
+            <button type="button" onclick="switchTab('candidates')" id="tab-btn-candidates" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-primary-600 text-white shadow-2xs">Candidates & Invite</button>
+            <button type="button" onclick="switchTab('schedule')" id="tab-btn-schedule" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-100">Scheduled Timeline</button>
+            <button type="button" onclick="switchTab('invitations')" id="tab-btn-invitations" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-100">Sent Emails</button>
+        </div>
+    </div>
+
+    <!-- Job Title & Stage Filter Bar -->
+    <div class="bg-white rounded-2xl shadow-2xs border border-slate-200/80 p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+            <div>
+                <label for="iv-job-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Job Title *</label>
+                <select id="iv-job-select" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm font-medium bg-white focus:ring-2 focus:ring-primary-500">
+                    <option value="">Select a job title...</option>
+                </select>
+            </div>
+            <div>
+                <label for="iv-stage-filter" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Current Stage Filter</label>
+                <select id="iv-stage-filter" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-primary-500">
+                    <option value="">All Active Stages</option>
+                </select>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end">
+                <span id="iv-job-summary" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full">Pick a job title to view applicants</span>
+            </div>
+        </div>
+        <!-- Job Pipeline Preview Strip -->
+        <div id="iv-pipeline-strip" class="hidden pt-3 border-t border-slate-100 flex flex-wrap items-center gap-1.5 text-xs"></div>
+    </div>
+
+    <!-- Tab 1: Candidates for Selected Job Title -->
+    <div id="tab-candidates" class="bg-white rounded-2xl shadow-2xs border border-slate-200/80 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-slate-50/80 border-b border-slate-200">
+                    <tr>
+                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Applicant</th>
+                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Current Stage</th>
+                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Next Pipeline Stage</th>
+                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Scheduled Interviews</th>
+                        <th class="px-6 py-3.5 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Send Direct Invitation</th>
+                    </tr>
+                </thead>
+                <tbody id="iv-candidates-body" class="divide-y divide-slate-100">
+                    <tr><td colspan="5" class="px-6 py-12 text-center text-slate-400 text-sm">Select a job title above to load applied candidates.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Tab 2: Scheduled Interviews Timeline -->
+    <div id="tab-schedule" class="hidden bg-white rounded-2xl shadow-2xs border border-slate-200/80 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-900">Interview Timeline</h2>
+            <select id="iv-status-filter" onchange="loadScheduledInterviews()" class="px-3 py-1.5 border border-slate-200 rounded-xl text-xs font-medium bg-white">
+                <option value="">All Statuses</option>
+                <option value="scheduled">Scheduled</option>
+                <option value="completed">Completed</option>
+                <option value="canceled">Canceled</option>
+            </select>
+        </div>
+        <div id="iv-timeline-list" class="divide-y divide-slate-100">
+            <div class="p-8 text-center text-slate-400 text-sm">Loading interviews...</div>
+        </div>
+    </div>
+
+    <!-- Tab 3: Sent Invitation Emails -->
+    <div id="tab-invitations" class="hidden bg-white rounded-2xl shadow-2xs border border-slate-200/80 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100">
+            <h2 class="text-base font-bold text-slate-900">Sent Invitations & Candidate Notifications</h2>
+        </div>
+        <div id="iv-emails-list" class="divide-y divide-slate-100">
+            <div class="p-8 text-center text-slate-400 text-sm">Loading sent invitations...</div>
+        </div>
+    </div>
+</div>
+
+<!-- Schedule & Send Interview Invitation Modal -->
+<div id="schedule-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4" role="dialog">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full max-h-[90vh] overflow-y-auto">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+                <h3 class="text-lg font-bold text-slate-900">Schedule & Send Interview Invitation</h3>
+                <p class="text-xs text-slate-500 mt-0.5" id="sched-candidate-subtitle"></p>
+            </div>
+            <button type="button" onclick="closeModal('schedule-modal')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center">&times;</button>
+        </div>
+        <form id="schedule-form" class="p-6 space-y-4">
+            <input type="hidden" id="sched-app-id">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Interview Type *</label>
+                    <select id="sched-type" required class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-white">
+                        <option value="technical_interview">Technical Interview</option>
+                        <option value="onsite_interview">Onsite Interview</option>
+                        <option value="hr_interview">HR Interview</option>
+                        <option value="phone_interview">Phone Interview</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Duration *</label>
+                    <select id="sched-duration" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-white">
+                        <option value="30">30 minutes</option>
+                        <option value="45" selected>45 minutes</option>
+                        <option value="60">60 minutes</option>
+                        <option value="90">90 minutes</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Date & Time *</label>
+                    <input type="datetime-local" id="sched-datetime" required class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Interviewer Name *</label>
+                    <input type="text" id="sched-interviewer" required class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm" placeholder="e.g., Arnav Mehta">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Video Link / Location</label>
+                <input type="text" id="sched-link" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm" placeholder="https://meet.google.com/abc-defg-hij">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Instructions / Notes</label>
+                <textarea id="sched-notes" rows="3" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm" placeholder="Topics covered, prep notes, or room info..."></textarea>
+            </div>
+
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2">
+                <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                    <input type="checkbox" id="sched-send-email" class="h-4 w-4 text-primary-600 rounded" checked>
+                    Send interview invitation email directly to candidate
+                </label>
+                <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                    <input type="checkbox" id="sched-sync-stage" class="h-4 w-4 text-primary-600 rounded" checked>
+                    Advance candidate stage to match selected interview
+                </label>
+            </div>
+
+            <div class="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
+                <button type="button" onclick="closeModal('schedule-modal')" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl">Cancel</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-primary-600 rounded-xl hover:bg-primary-700 shadow-sm">Schedule & Send Invite</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let allJobs = [];
+    let currentJobStages = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        const res = await fetch('/api/jobs?active_only=false');
+        allJobs = await res.json();
+        const jobSelect = document.getElementById('iv-job-select');
+        allJobs.forEach(job => {
+            const opt = document.createElement('option');
+            opt.value = job.id;
+            opt.textContent = `${job.title} (${job.department})`;
+            jobSelect.appendChild(opt);
+        });
+
+        const stageSelect = document.getElementById('iv-stage-filter');
+        Object.entries(STAGE_LABELS).forEach(([k, label]) => {
+            const opt = document.createElement('option');
+            opt.value = k;
+            opt.textContent = label;
+            stageSelect.appendChild(opt);
+        });
+
+        if (allJobs.length) {
+            jobSelect.value = allJobs[0].id;
+            await onJobChanged();
+        }
+        jobSelect.addEventListener('change', onJobChanged);
+        stageSelect.addEventListener('change', loadJobCandidates);
+        document.getElementById('schedule-form').addEventListener('submit', submitInterview);
+        loadScheduledInterviews();
+        loadSentEmails();
+    });
+
+    function switchTab(tab) {
+        ['candidates', 'schedule', 'invitations'].forEach(name => {
+            const panel = document.getElementById(`tab-${name}`);
+            const btn = document.getElementById(`tab-btn-${name}`);
+            if (name === tab) {
+                panel.classList.remove('hidden');
+                btn.className = 'px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-primary-600 text-white shadow-2xs';
+            } else {
+                panel.classList.add('hidden');
+                btn.className = 'px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:bg-slate-100';
+            }
+        });
+        if (tab === 'schedule') loadScheduledInterviews();
+        if (tab === 'invitations') loadSentEmails();
+    }
+
+    async function onJobChanged() {
+        const jobId = document.getElementById('iv-job-select').value;
+        currentJobStages = [];
+        const strip = document.getElementById('iv-pipeline-strip');
+        if (jobId) {
+            const stRes = await fetch(`/api/jobs/${jobId}/stages`);
+            if (stRes.ok) {
+                const stData = await stRes.json();
+                currentJobStages = stData.stages.map(s => s.stage);
+                strip.classList.remove('hidden');
+                strip.innerHTML = '<span class="font-semibold text-slate-400 mr-1 uppercase tracking-wider text-[10px]">Role Pipeline:</span>' +
+                    currentJobStages.map(st => `<span class="stage-badge stage-${st}">${escapeHtml(formatStage(st))}</span>`).join('<span class="text-slate-300">&rarr;</span>');
+            }
+        } else {
+            strip.classList.add('hidden');
+        }
+        await Promise.all([loadJobCandidates(), loadScheduledInterviews()]);
+    }
+
+    function getNextStage(currentStage) {
+        const idx = currentJobStages.indexOf(currentStage);
+        if (idx === -1 || idx >= currentJobStages.length - 1) return null;
+        return currentJobStages[idx + 1];
+    }
+
+    async function loadJobCandidates() {
+        const jobId = document.getElementById('iv-job-select').value;
+        const stage = document.getElementById('iv-stage-filter').value;
+        const tbody = document.getElementById('iv-candidates-body');
+        if (!jobId) {
+            document.getElementById('iv-job-summary').textContent = 'Pick a job title to view applicants';
+            tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-12 text-center text-slate-400 text-sm">Select a job title above to load applied candidates.</td></tr>';
+            return;
+        }
+
+        const params = new URLSearchParams({ job_id: jobId, status: 'active', page_size: 100 });
+        if (stage) params.append('stage', stage);
+        const [appsRes, ivRes] = await Promise.all([
+            fetch(`/api/applications?${params.toString()}`),
+            fetch(`/api/interviews?job_id=${jobId}`)
+        ]);
+        const appsData = await appsRes.json();
+        const interviews = await ivRes.json();
+        const ivByApp = {};
+        interviews.forEach(iv => {
+            if (!ivByApp[iv.application_id]) ivByApp[iv.application_id] = [];
+            ivByApp[iv.application_id].push(iv);
+        });
+
+        document.getElementById('iv-job-summary').textContent = `${appsData.total} candidate(s) applied`;
+        if (!appsData.applications.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-12 text-center text-slate-500 text-sm">No active candidates match this job & stage filter.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = appsData.applications.map(app => {
+            const next = getNextStage(app.current_stage);
+            const appIvs = ivByApp[app.id] || [];
+            const ivHtml = appIvs.length
+                ? appIvs.map(iv => `
+                    <div class="text-xs mb-1.5">
+                        <span class="font-semibold text-slate-800">${escapeHtml(formatStage(iv.interview_type))}</span>
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ml-1 ${ivStatusClass(iv.status)}">${escapeHtml(iv.status)}</span>
+                        <div class="text-slate-400">${formatDateTime(iv.scheduled_at)}</div>
+                    </div>`).join('')
+                : '<span class="text-xs text-slate-400">None scheduled</span>';
+
+            return `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 bg-primary-100 text-primary-700 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0">
+                                ${escapeHtml(app.name.charAt(0).toUpperCase())}
+                            </div>
+                            <div>
+                                <a href="/applications/${app.id}" class="font-semibold text-slate-900 hover:text-primary-600 text-sm">${escapeHtml(app.name)}</a>
+                                <p class="text-xs text-slate-500">${escapeHtml(app.email)}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="stage-badge stage-${escapeHtml(app.current_stage)}">${escapeHtml(formatStage(app.current_stage))}</span>
+                    </td>
+                    <td class="px-6 py-4">
+                        ${next ? `<span class="text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-full">&rarr; ${escapeHtml(formatStage(next))}</span>` : '<span class="text-xs text-slate-400">Final / Terminal</span>'}
+                    </td>
+                    <td class="px-6 py-4">${ivHtml}</td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex flex-wrap items-center justify-end gap-1.5">
+                            <button type="button" onclick="openScheduleModal(${app.id}, '${escapeHtml(app.name)}', '${escapeHtml(app.email)}', 'technical_interview')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-purple-50 text-purple-700 hover:bg-purple-100">Tech Invite</button>
+                            <button type="button" onclick="openScheduleModal(${app.id}, '${escapeHtml(app.name)}', '${escapeHtml(app.email)}', 'onsite_interview')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-orange-50 text-orange-700 hover:bg-orange-100">Onsite Invite</button>
+                            <button type="button" onclick="openScheduleModal(${app.id}, '${escapeHtml(app.name)}', '${escapeHtml(app.email)}', 'hr_interview')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100">HR Invite</button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function openScheduleModal(appId, name, email, defaultType = 'technical_interview') {
+        document.getElementById('sched-app-id').value = appId;
+        document.getElementById('sched-candidate-subtitle').textContent = `${name} (${email})`;
+        document.getElementById('sched-type').value = defaultType;
+        document.getElementById('sched-interviewer').value = '';
+        document.getElementById('sched-link').value = '';
+        document.getElementById('sched-notes').value = '';
+        document.getElementById('sched-send-email').checked = true;
+        document.getElementById('sched-sync-stage').checked = true;
+
+        const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+        tomorrow.setMinutes(0, 0, 0);
+        document.getElementById('sched-datetime').value = tomorrow.toISOString().slice(0, 16);
+        openModal('schedule-modal');
+    }
+
+    async function submitInterview(e) {
+        e.preventDefault();
+        const appId = document.getElementById('sched-app-id').value;
+        const payload = {
+            interview_type: document.getElementById('sched-type').value,
+            scheduled_at: document.getElementById('sched-datetime').value,
+            duration_minutes: parseInt(document.getElementById('sched-duration').value),
+            interviewer_name: document.getElementById('sched-interviewer').value.trim(),
+            meeting_link: document.getElementById('sched-link').value.trim() || null,
+            notes: document.getElementById('sched-notes').value.trim() || null,
+            send_invitation: document.getElementById('sched-send-email').checked,
+            sync_stage: document.getElementById('sched-sync-stage').checked,
+        };
+        const res = await fetch(`/api/applications/${appId}/interviews`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            return showToast(err.detail || 'Failed to schedule interview', 'error');
+        }
+        closeModal('schedule-modal');
+        showToast('Interview scheduled & invitation email logged!');
+        await Promise.all([loadJobCandidates(), loadScheduledInterviews(), loadSentEmails()]);
+    }
+
+    async function loadScheduledInterviews() {
+        const jobId = document.getElementById('iv-job-select').value;
+        const statusVal = document.getElementById('iv-status-filter').value;
+        const params = new URLSearchParams();
+        if (jobId) params.append('job_id', jobId);
+        if (statusVal) params.append('status', statusVal);
+
+        const res = await fetch(`/api/interviews?${params.toString()}`);
+        const rows = await res.json();
+        const el = document.getElementById('iv-timeline-list');
+        if (!rows.length) {
+            el.innerHTML = '<p class="p-10 text-center text-slate-500 text-sm">No interviews scheduled yet.</p>';
+            return;
+        }
+        el.innerHTML = rows.map(iv => `
+            <div class="p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 hover:bg-slate-50/70">
+                <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a href="/applications/${iv.application_id}" class="font-bold text-slate-900 hover:text-primary-600 text-sm">${escapeHtml(iv.candidate_name)}</a>
+                        <span class="stage-badge stage-${escapeHtml(iv.interview_type)}">${escapeHtml(formatStage(iv.interview_type))}</span>
+                        <span class="px-2 py-0.5 text-xs font-semibold rounded-full ${ivStatusClass(iv.status)}">${escapeHtml(iv.status)}</span>
+                    </div>
+                    <p class="text-xs text-slate-500">${escapeHtml(iv.job_title || '')} &bull; ${formatDateTime(iv.scheduled_at)} (${iv.duration_minutes} mins) &bull; Interviewer: ${escapeHtml(iv.interviewer_name)}</p>
+                    ${iv.meeting_link ? `<a href="${escapeHtml(iv.meeting_link)}" target="_blank" class="inline-block text-xs font-medium text-primary-600 hover:underline">${escapeHtml(iv.meeting_link)}</a>` : ''}
+                </div>
+                <div class="flex items-center gap-2 text-xs font-semibold flex-shrink-0">
+                    ${iv.status === 'scheduled' ? `
+                        <button type="button" onclick="setInterviewStatus(${iv.id}, 'completed')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100">Complete</button>
+                        <button type="button" onclick="setInterviewStatus(${iv.id}, 'canceled')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100">Cancel</button>
+                    ` : ''}
+                    <button type="button" onclick="removeInterview(${iv.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">Delete</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function setInterviewStatus(id, status) {
+        const res = await fetch(`/api/interviews/${id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status, notify_candidate: status === 'canceled' })
+        });
+        if (!res.ok) return showToast('Failed to update interview', 'error');
+        showToast(`Interview marked ${status}`);
+        loadScheduledInterviews();
+        loadJobCandidates();
+    }
+
+    async function removeInterview(id) {
+        const res = await fetch(`/api/interviews/${id}`, { method: 'DELETE' });
+        if (!res.ok) return showToast('Failed to delete interview', 'error');
+        showToast('Interview deleted');
+        loadScheduledInterviews();
+        loadJobCandidates();
+    }
+
+    async function loadSentEmails() {
+        const res = await fetch('/api/emails');
+        const emails = await res.json();
+        const el = document.getElementById('iv-emails-list');
+        if (!emails.length) {
+            el.innerHTML = '<p class="p-10 text-center text-slate-500 text-sm">No sent invitations logged yet.</p>';
+            return;
+        }
+        el.innerHTML = emails.map(em => `
+            <div class="p-5 hover:bg-slate-50/70">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-sm">${escapeHtml(em.subject)}</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">To: <span class="font-semibold text-slate-700">${escapeHtml(em.recipient_email)}</span> &bull; By ${escapeHtml(em.sent_by)}</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="stage-badge stage-${escapeHtml(em.stage_to)}">${escapeHtml(formatStage(em.stage_to))}</span>
+                        <a href="/applications/${em.application_id}" class="text-xs font-semibold text-primary-600 hover:underline">App #${em.application_id}</a>
+                        <span class="text-xs text-slate-400">${formatDateTime(em.created_at)}</span>
+                    </div>
+                </div>
+                <pre class="mt-3 p-3.5 bg-slate-50 rounded-xl border border-slate-200/70 text-xs text-slate-700 whitespace-pre-wrap font-sans leading-relaxed">${escapeHtml(em.body)}</pre>
+            </div>
+        `).join('');
+    }
+
+    function ivStatusClass(status) {
+        if (status === 'scheduled') return 'bg-sky-100 text-sky-700';
+        if (status === 'completed') return 'bg-emerald-100 text-emerald-700';
+        return 'bg-rose-100 text-rose-700';
+    }
+</script>
+{% endblock %}

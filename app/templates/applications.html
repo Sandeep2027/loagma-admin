@@ -1,0 +1,692 @@
+{% extends "base.html" %}
+
+{% block title %}Applications - Loagma Admin{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Applications</h1>
+            <p class="text-slate-500 mt-1 text-sm">Search, filter, bulk-manage, and track candidates across every hiring pipeline</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+            <a href="/apply" target="_blank" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-200 text-slate-700 text-sm font-medium rounded-xl hover:bg-slate-50 shadow-2xs transition-colors">
+                + New Application
+            </a>
+            <button id="export-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 text-white text-sm font-semibold rounded-xl hover:bg-slate-800 transition-colors shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                Export CSV
+            </button>
+        </div>
+    </div>
+
+    <!-- Filters Card -->
+    <div class="bg-white rounded-2xl shadow-2xs border border-slate-200/80 p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Search</label>
+                <div class="relative">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input type="text" id="search-input" placeholder="Name, email, phone, job..."
+                        class="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Job</label>
+                <select id="job-filter" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-primary-500">
+                    <option value="">All Jobs</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Stage</label>
+                <select id="stage-filter" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-primary-500">
+                    <option value="">All Stages</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Status</label>
+                <select id="status-filter" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-primary-500">
+                    <option value="">All Statuses</option>
+                    <option value="active">Active</option>
+                    <option value="archived">Archived</option>
+                    <option value="spam">Spam</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Tag</label>
+                <select id="tag-filter" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-primary-500">
+                    <option value="">All Tags</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Applied From</label>
+                <input type="date" id="date-from-filter" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-primary-500">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Applied To</label>
+                <input type="date" id="date-to-filter" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-primary-500">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Sort By</label>
+                <select id="sort-by-filter" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-primary-500">
+                    <option value="applied_at">Applied Date</option>
+                    <option value="updated_at">Last Updated</option>
+                    <option value="stage_changed_at">Stage Changed</option>
+                    <option value="name">Candidate Name</option>
+                    <option value="email">Email</option>
+                    <option value="current_stage">Stage</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Order</label>
+                <select id="sort-order-filter" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-primary-500">
+                    <option value="desc">Descending</option>
+                    <option value="asc">Ascending</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+            <button id="clear-filters" type="button" class="text-xs text-primary-600 hover:text-primary-800 font-semibold">Reset all filters</button>
+            <span id="results-count" class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full"></span>
+        </div>
+    </div>
+
+    <!-- Applications Table -->
+    <div class="bg-white rounded-2xl shadow-2xs border border-slate-200/80 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full" id="applications-table">
+                <thead class="bg-slate-50/80 border-b border-slate-200">
+                    <tr>
+                        <th class="px-4 py-3.5 text-left"><input type="checkbox" id="select-all-apps" class="h-4 w-4 text-primary-600 rounded border-slate-300"></th>
+                        <th class="px-4 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Candidate</th>
+                        <th class="px-4 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Role</th>
+                        <th class="px-4 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider hidden md:table-cell">Stage</th>
+                        <th class="px-4 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider hidden lg:table-cell">Tags</th>
+                        <th class="px-4 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Applied</th>
+                        <th class="px-4 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                        <th class="px-4 py-3.5 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100" id="applications-body">
+                    <tr><td colspan="8" class="px-6 py-12 text-center text-slate-400 text-sm">Loading applications...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="px-6 py-4 border-t border-slate-100 flex items-center justify-between bg-slate-50/40">
+            <div class="text-xs font-medium text-slate-500" id="pagination-info">Showing 0 of 0</div>
+            <div class="flex items-center gap-2">
+                <button id="prev-page" class="px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-40" disabled>Previous</button>
+                <button id="next-page" class="px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-40" disabled>Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Sticky Bulk Action Bar -->
+    <div id="bulk-bar" class="hidden sticky bottom-4 z-30 bg-slate-950/95 backdrop-blur-md text-white rounded-2xl px-5 py-3.5 flex-wrap items-center justify-between gap-3 shadow-2xl border border-slate-800">
+        <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-primary-600 text-xs font-bold" id="bulk-count">0</span>
+            <span class="text-sm font-medium">selected</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <select id="bulk-stage-select" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-900 bg-white">
+                <option value="">Move Stage...</option>
+            </select>
+            <button type="button" onclick="runBulkStage()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary-600 hover:bg-primary-500">Apply Stage</button>
+
+            <select id="bulk-status-select" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-900 bg-white ml-1">
+                <option value="">Set Status...</option>
+                <option value="active">Active</option>
+                <option value="archived">Archived</option>
+                <option value="spam">Spam</option>
+            </select>
+            <button type="button" onclick="runBulkStatus()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 hover:bg-slate-600">Apply Status</button>
+
+            <select id="bulk-tag-select" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-900 bg-white ml-1">
+                <option value="">Tag...</option>
+            </select>
+            <button type="button" onclick="runBulkTag('add')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500">+ Tag</button>
+            <button type="button" onclick="runBulkTag('remove')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500">- Tag</button>
+        </div>
+    </div>
+</div>
+
+<!-- Stage Change Modal -->
+<div id="stage-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4" role="dialog">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900">Change Hiring Stage</h3>
+            <button type="button" onclick="closeModal('stage-modal')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center">&times;</button>
+        </div>
+        <div class="p-6 space-y-4">
+            <input type="hidden" id="modal-app-id">
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">New Stage</label>
+                <select id="modal-stage-select" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-primary-500"></select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Reason (optional)</label>
+                <textarea id="modal-reason" rows="3" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-primary-500" placeholder="Why is this candidate moving stages?"></textarea>
+            </div>
+            <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                <input type="checkbox" id="modal-notify-candidate" class="h-4 w-4 text-primary-600 rounded" checked>
+                Log simulated notification email to candidate
+            </label>
+            <div class="flex justify-end gap-2.5 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeModal('stage-modal')" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50">Cancel</button>
+                <button type="button" id="confirm-stage-change" class="px-4 py-2 text-sm font-semibold text-white bg-primary-600 rounded-xl hover:bg-primary-700 shadow-sm">Update Stage</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Note Modal -->
+<div id="note-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4" role="dialog">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900">Add Note</h3>
+            <button type="button" onclick="closeModal('note-modal')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center">&times;</button>
+        </div>
+        <div class="p-6 space-y-4">
+            <input type="hidden" id="note-app-id">
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Note</label>
+                <textarea id="note-content" rows="4" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-primary-500" placeholder="Add feedback or context..."></textarea>
+            </div>
+            <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                <input type="checkbox" id="note-is-internal" class="h-4 w-4 text-primary-600 rounded" checked>
+                Internal note (uncheck for candidate-facing)
+            </label>
+            <div class="flex justify-end gap-2.5 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeModal('note-modal')" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50">Cancel</button>
+                <button type="button" id="save-note" class="px-4 py-2 text-sm font-semibold text-white bg-primary-600 rounded-xl hover:bg-primary-700 shadow-sm">Save Note</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tag Modal -->
+<div id="tag-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4" role="dialog">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900">Manage Tags</h3>
+            <button type="button" onclick="closeModal('tag-modal')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center">&times;</button>
+        </div>
+        <div class="p-6 space-y-4">
+            <input type="hidden" id="tag-app-id">
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Current Tags</label>
+                <div id="current-tags" class="flex flex-wrap gap-2 min-h-[36px]"></div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Add Tag</label>
+                <select id="available-tags" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-primary-500">
+                    <option value="">Select a tag...</option>
+                </select>
+            </div>
+            <div class="flex justify-end pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeModal('tag-modal'); loadApplications();" class="px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50">Done</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Application Modal -->
+<div id="delete-app-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4" role="dialog">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full">
+        <div class="px-6 py-4 border-b border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900">Delete Application</h3>
+        </div>
+        <div class="p-6 space-y-4">
+            <p class="text-sm text-slate-600">Are you sure you want to delete <strong id="delete-app-name" class="text-slate-900"></strong>? This removes all notes, tags, interviews, and history permanently.</p>
+            <div class="flex justify-end gap-2.5 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeModal('delete-app-modal')" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50">Cancel</button>
+                <button type="button" id="confirm-delete-app" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 rounded-xl hover:bg-rose-700">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let currentPage = 1;
+    const pageSize = 20;
+    let deleteAppId = null;
+    const selectedIds = new Set();
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        await loadFilterOptions();
+        applyInitialQueryParams();
+        await loadApplications();
+        setupEventListeners();
+    });
+
+    function applyInitialQueryParams() {
+        const qp = new URLSearchParams(window.location.search);
+        if (qp.get('search')) document.getElementById('search-input').value = qp.get('search');
+        if (qp.get('job_id')) document.getElementById('job-filter').value = qp.get('job_id');
+        if (qp.get('stage')) document.getElementById('stage-filter').value = qp.get('stage');
+        if (qp.get('status')) document.getElementById('status-filter').value = qp.get('status');
+        if (qp.get('tag_ids')) document.getElementById('tag-filter').value = qp.get('tag_ids').split(',')[0];
+    }
+
+    async function loadFilterOptions() {
+        try {
+            const [jobsRes, tagsRes] = await Promise.all([
+                fetch('/api/jobs?active_only=false'),
+                fetch('/api/tags')
+            ]);
+            const jobs = await jobsRes.json();
+            const tags = await tagsRes.json();
+
+            const jobSelect = document.getElementById('job-filter');
+            jobs.forEach(job => {
+                const opt = document.createElement('option');
+                opt.value = job.id;
+                opt.textContent = job.is_active ? job.title : `${job.title} (Inactive)`;
+                jobSelect.appendChild(opt);
+            });
+
+            const stageSelect = document.getElementById('stage-filter');
+            const bulkStageSelect = document.getElementById('bulk-stage-select');
+            Object.entries(STAGE_LABELS).forEach(([key, label]) => {
+                const opt = document.createElement('option');
+                opt.value = key;
+                opt.textContent = label;
+                stageSelect.appendChild(opt.cloneNode(true));
+                bulkStageSelect.appendChild(opt);
+            });
+
+            const tagSelect = document.getElementById('tag-filter');
+            const availableTagsSelect = document.getElementById('available-tags');
+            const bulkTagSelect = document.getElementById('bulk-tag-select');
+            tags.forEach(tag => {
+                const opt = document.createElement('option');
+                opt.value = tag.id;
+                opt.textContent = tag.name;
+                tagSelect.appendChild(opt.cloneNode(true));
+                availableTagsSelect.appendChild(opt.cloneNode(true));
+                bulkTagSelect.appendChild(opt);
+            });
+        } catch (error) {
+            console.error(error);
+            showToast('Failed to load filter options', 'error');
+        }
+    }
+
+    function setupEventListeners() {
+        ['job-filter', 'stage-filter', 'status-filter', 'tag-filter', 'date-from-filter', 'date-to-filter', 'sort-by-filter', 'sort-order-filter'].forEach(id => {
+            document.getElementById(id).addEventListener('change', () => {
+                currentPage = 1;
+                loadApplications();
+            });
+        });
+
+        let debounceTimer;
+        document.getElementById('search-input').addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                currentPage = 1;
+                loadApplications();
+            }, 300);
+        });
+
+        document.getElementById('clear-filters').addEventListener('click', () => {
+            ['search-input', 'job-filter', 'stage-filter', 'status-filter', 'tag-filter', 'date-from-filter', 'date-to-filter'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('sort-by-filter').value = 'applied_at';
+            document.getElementById('sort-order-filter').value = 'desc';
+            currentPage = 1;
+            loadApplications();
+        });
+
+        document.getElementById('export-btn').addEventListener('click', () => {
+            const params = buildFilterParams(false);
+            window.location.href = `/api/applications/export?${params.toString()}`;
+        });
+
+        document.getElementById('prev-page').addEventListener('click', () => {
+            if (currentPage > 1) { currentPage--; loadApplications(); }
+        });
+        document.getElementById('next-page').addEventListener('click', () => {
+            currentPage++; loadApplications();
+        });
+
+        document.getElementById('select-all-apps').addEventListener('change', (e) => {
+            document.querySelectorAll('.app-checkbox').forEach(cb => {
+                cb.checked = e.target.checked;
+                const id = parseInt(cb.value);
+                if (e.target.checked) selectedIds.add(id); else selectedIds.delete(id);
+            });
+            updateBulkBar();
+        });
+
+        document.getElementById('confirm-stage-change').addEventListener('click', confirmStageChange);
+        document.getElementById('save-note').addEventListener('click', saveNote);
+        document.getElementById('available-tags').addEventListener('change', addTagToApplication);
+        document.getElementById('confirm-delete-app').addEventListener('click', confirmDeleteApp);
+    }
+
+    function buildFilterParams(includePagination = true) {
+        const params = new URLSearchParams({
+            sort_by: document.getElementById('sort-by-filter').value,
+            sort_order: document.getElementById('sort-order-filter').value,
+        });
+        if (includePagination) {
+            params.append('page', currentPage);
+            params.append('page_size', pageSize);
+        }
+        const search = document.getElementById('search-input').value.trim();
+        const jobId = document.getElementById('job-filter').value;
+        const stage = document.getElementById('stage-filter').value;
+        const status = document.getElementById('status-filter').value;
+        const tagId = document.getElementById('tag-filter').value;
+        const dateFrom = document.getElementById('date-from-filter').value;
+        const dateTo = document.getElementById('date-to-filter').value;
+
+        if (search) params.append('search', search);
+        if (jobId) params.append('job_id', jobId);
+        if (stage) params.append('stage', stage);
+        if (status) params.append('status', status);
+        if (tagId) params.append('tag_ids', tagId);
+        if (dateFrom) params.append('date_from', `${dateFrom}T00:00:00`);
+        if (dateTo) params.append('date_to', `${dateTo}T00:00:00`);
+        return params;
+    }
+
+    async function loadApplications() {
+        selectedIds.clear();
+        document.getElementById('select-all-apps').checked = false;
+        updateBulkBar();
+
+        try {
+            const response = await fetch(`/api/applications?${buildFilterParams(true).toString()}`);
+            if (!response.ok) throw new Error('Load failed');
+            const data = await response.json();
+            renderApplications(data);
+            renderPagination(data);
+        } catch (error) {
+            console.error(error);
+            document.getElementById('applications-body').innerHTML = `<tr><td colspan="8" class="px-6 py-12 text-center text-rose-500">Failed to load applications</td></tr>`;
+        }
+    }
+
+    function renderApplications(data) {
+        const tbody = document.getElementById('applications-body');
+        document.getElementById('results-count').textContent = `${data.applications.length} of ${data.total} results`;
+
+        if (!data.applications.length) {
+            tbody.innerHTML = `<tr><td colspan="8" class="px-6 py-14 text-center text-slate-500 text-sm">No applications match the current filters</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = data.applications.map(app => `
+            <tr class="hover:bg-slate-50/80 transition-colors">
+                <td class="px-4 py-4">
+                    <input type="checkbox" class="app-checkbox h-4 w-4 text-primary-600 rounded border-slate-300" value="${app.id}" onchange="toggleSelection(${app.id}, this.checked)">
+                </td>
+                <td class="px-4 py-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 bg-gradient-to-br from-primary-100 to-indigo-100 text-primary-700 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-xs ring-1 ring-primary-200/60">
+                            ${escapeHtml(app.name.charAt(0).toUpperCase())}
+                        </div>
+                        <div class="min-w-0">
+                            <a href="/applications/${app.id}" class="font-semibold text-slate-900 hover:text-primary-600 text-sm block truncate">${escapeHtml(app.name)}</a>
+                            <p class="text-xs text-slate-500 truncate">${escapeHtml(app.email)}</p>
+                            ${app.phone ? `<p class="text-[11px] text-slate-400">${escapeHtml(app.phone)}</p>` : ''}
+                        </div>
+                    </div>
+                </td>
+                <td class="px-4 py-4">
+                    <p class="font-medium text-slate-900 text-sm">${escapeHtml(app.job?.title || 'Unknown')}</p>
+                    <p class="text-xs text-slate-500">${escapeHtml(app.job?.department || '')}</p>
+                </td>
+                <td class="px-4 py-4 hidden md:table-cell">
+                    <span class="stage-badge stage-${escapeHtml(app.current_stage)}">${escapeHtml(formatStage(app.current_stage))}</span>
+                </td>
+                <td class="px-4 py-4 hidden lg:table-cell">
+                    <div class="flex flex-wrap gap-1">
+                        ${app.tags.map(tag => `
+                            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full" style="background-color: ${escapeHtml(tag.color)}18; color: ${escapeHtml(tag.color)}">${escapeHtml(tag.name)}</span>
+                        `).join('')}
+                        ${!app.tags.length ? '<span class="text-xs text-slate-300">&mdash;</span>' : ''}
+                    </div>
+                </td>
+                <td class="px-4 py-4 text-xs text-slate-500 whitespace-nowrap">${formatDate(app.applied_at)}</td>
+                <td class="px-4 py-4">
+                    <select onchange="quickStatusChange(${app.id}, this.value)" class="px-2 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-white">
+                        <option value="active" ${app.status === 'active' ? 'selected' : ''}>active</option>
+                        <option value="archived" ${app.status === 'archived' ? 'selected' : ''}>archived</option>
+                        <option value="spam" ${app.status === 'spam' ? 'selected' : ''}>spam</option>
+                    </select>
+                </td>
+                <td class="px-4 py-4 text-right">
+                    <div class="flex items-center justify-end gap-1.5 text-xs font-semibold">
+                        <button onclick="openStageModal(${app.id}, ${app.job_id}, '${escapeHtml(app.current_stage)}')" class="px-2.5 py-1.5 text-primary-700 bg-primary-50 rounded-lg hover:bg-primary-100">Stage</button>
+                        <button onclick="openNoteModal(${app.id})" class="px-2.5 py-1.5 text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200">Note (${app.notes_count})</button>
+                        <button onclick="openTagModal(${app.id})" class="px-2.5 py-1.5 text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200">Tags</button>
+                        <a href="/applications/${app.id}" class="px-2.5 py-1.5 text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200">View</a>
+                        <button onclick="openDeleteAppModal(${app.id}, '${escapeHtml(app.name)}')" class="px-2 py-1.5 text-rose-600 hover:bg-rose-50 rounded-lg" title="Delete">&times;</button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function toggleSelection(id, checked) {
+        if (checked) selectedIds.add(id); else selectedIds.delete(id);
+        updateBulkBar();
+    }
+
+    function updateBulkBar() {
+        const bar = document.getElementById('bulk-bar');
+        document.getElementById('bulk-count').textContent = selectedIds.size;
+        if (selectedIds.size > 0) {
+            bar.classList.remove('hidden');
+            bar.classList.add('flex');
+        } else {
+            bar.classList.add('hidden');
+            bar.classList.remove('flex');
+        }
+    }
+
+    async function runBulkStage() {
+        const newStage = document.getElementById('bulk-stage-select').value;
+        if (!newStage) return showToast('Choose a stage first', 'warning');
+        const res = await fetch('/api/applications/bulk/stage', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ application_ids: Array.from(selectedIds), new_stage: newStage })
+        });
+        const data = await res.json();
+        showToast(`Updated ${data.updated} application(s)${data.skipped.length ? `, skipped ${data.skipped.length}` : ''}`);
+        loadApplications();
+    }
+
+    async function runBulkStatus() {
+        const status = document.getElementById('bulk-status-select').value;
+        if (!status) return showToast('Choose a status first', 'warning');
+        const res = await fetch('/api/applications/bulk/status', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ application_ids: Array.from(selectedIds), status })
+        });
+        const data = await res.json();
+        showToast(`Status updated for ${data.updated} application(s)`);
+        loadApplications();
+    }
+
+    async function runBulkTag(action) {
+        const tagId = parseInt(document.getElementById('bulk-tag-select').value);
+        if (!tagId) return showToast('Choose a tag first', 'warning');
+        const res = await fetch('/api/applications/bulk/tags', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ application_ids: Array.from(selectedIds), tag_id: tagId, action })
+        });
+        const data = await res.json();
+        showToast(`${action === 'add' ? 'Tagged' : 'Untagged'} ${data.updated} application(s)`);
+        loadApplications();
+    }
+
+    async function quickStatusChange(appId, status) {
+        const res = await fetch(`/api/applications/${appId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status })
+        });
+        if (!res.ok) return showToast('Failed to update status', 'error');
+        showToast(`Status changed to ${status}`);
+    }
+
+    function renderPagination(data) {
+        const start = data.total ? (currentPage - 1) * pageSize + 1 : 0;
+        const end = Math.min(currentPage * pageSize, data.total);
+        document.getElementById('pagination-info').textContent = data.total ? `Showing ${start}–${end} of ${data.total}` : 'Showing 0 of 0';
+        document.getElementById('prev-page').disabled = currentPage <= 1;
+        document.getElementById('next-page').disabled = currentPage >= data.total_pages;
+    }
+
+    async function openStageModal(appId, jobId, currentStage) {
+        document.getElementById('modal-app-id').value = appId;
+        document.getElementById('modal-reason').value = '';
+        document.getElementById('modal-notify-candidate').checked = true;
+
+        const select = document.getElementById('modal-stage-select');
+        select.innerHTML = '';
+        let stages = Object.keys(STAGE_LABELS);
+        try {
+            const res = await fetch(`/api/jobs/${jobId}/stages`);
+            if (res.ok) {
+                const data = await res.json();
+                stages = data.valid_stages;
+            }
+        } catch (e) {}
+
+        stages.forEach(st => {
+            const opt = document.createElement('option');
+            opt.value = st;
+            opt.textContent = formatStage(st);
+            if (st === currentStage) opt.selected = true;
+            select.appendChild(opt);
+        });
+        openModal('stage-modal');
+    }
+
+    async function confirmStageChange() {
+        const appId = document.getElementById('modal-app-id').value;
+        const newStage = document.getElementById('modal-stage-select').value;
+        const reason = document.getElementById('modal-reason').value.trim() || null;
+        const notifyCandidate = document.getElementById('modal-notify-candidate').checked;
+
+        const res = await fetch(`/api/applications/${appId}/stage`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ new_stage: newStage, reason, notify_candidate: notifyCandidate })
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            return showToast(err.detail || 'Failed to update stage', 'error');
+        }
+        closeModal('stage-modal');
+        showToast(`Moved to ${formatStage(newStage)}`);
+        loadApplications();
+    }
+
+    function openNoteModal(appId) {
+        document.getElementById('note-app-id').value = appId;
+        document.getElementById('note-content').value = '';
+        document.getElementById('note-is-internal').checked = true;
+        openModal('note-modal');
+    }
+
+    async function saveNote() {
+        const appId = document.getElementById('note-app-id').value;
+        const content = document.getElementById('note-content').value.trim();
+        const isInternal = document.getElementById('note-is-internal').checked;
+        if (!content) return showToast('Note content is required', 'warning');
+
+        const res = await fetch(`/api/applications/${appId}/notes`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ content, is_internal: isInternal })
+        });
+        if (!res.ok) return showToast('Failed to save note', 'error');
+        closeModal('note-modal');
+        showToast('Note added');
+        loadApplications();
+    }
+
+    function openTagModal(appId) {
+        document.getElementById('tag-app-id').value = appId;
+        document.getElementById('available-tags').value = '';
+        loadCurrentTags(appId);
+        openModal('tag-modal');
+    }
+
+    async function loadCurrentTags(appId) {
+        const res = await fetch(`/api/applications/${appId}`);
+        const app = await res.json();
+        const container = document.getElementById('current-tags');
+        if (!app.tags.length) {
+            container.innerHTML = '<span class="text-xs text-slate-400">No tags assigned</span>';
+            return;
+        }
+        container.innerHTML = app.tags.map(tag => `
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-full" style="background-color: ${escapeHtml(tag.color)}18; color: ${escapeHtml(tag.color)}">
+                ${escapeHtml(tag.name)}
+                <button type="button" onclick="removeTag(${appId}, ${tag.id})" class="ml-1 font-bold hover:opacity-70">&times;</button>
+            </span>
+        `).join('');
+    }
+
+    async function addTagToApplication() {
+        const appId = document.getElementById('tag-app-id').value;
+        const tagId = document.getElementById('available-tags').value;
+        if (!tagId) return;
+
+        const res = await fetch(`/api/applications/${appId}/tags/${tagId}`, { method: 'POST' });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            return showToast(err.detail || 'Failed to add tag', 'warning');
+        }
+        document.getElementById('available-tags').value = '';
+        loadCurrentTags(appId);
+        showToast('Tag added');
+    }
+
+    async function removeTag(appId, tagId) {
+        const res = await fetch(`/api/applications/${appId}/tags/${tagId}`, { method: 'DELETE' });
+        if (!res.ok) return showToast('Failed to remove tag', 'error');
+        loadCurrentTags(appId);
+        showToast('Tag removed');
+    }
+
+    function openDeleteAppModal(appId, name) {
+        deleteAppId = appId;
+        document.getElementById('delete-app-name').textContent = name;
+        openModal('delete-app-modal');
+    }
+
+    async function confirmDeleteApp() {
+        if (!deleteAppId) return;
+        const res = await fetch(`/api/applications/${deleteAppId}`, { method: 'DELETE' });
+        if (!res.ok) return showToast('Failed to delete application', 'error');
+        closeModal('delete-app-modal');
+        showToast('Application deleted');
+        loadApplications();
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,391 @@
+{% extends "base.html" %}
+
+{% block title %}Jobs - Loagma Admin{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Job Management</h1>
+            <p class="text-slate-500 mt-1 text-sm">Manage open positions, toggle availability, and customize per-role hiring pipelines</p>
+        </div>
+        <button onclick="openJobModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 text-white text-sm font-semibold rounded-xl hover:bg-primary-700 transition-colors shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            Add Job
+        </button>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="bg-white rounded-2xl shadow-2xs border border-slate-200/80 p-4 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+        <div class="flex flex-1 gap-3">
+            <div class="relative flex-1 sm:max-w-xs">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                <input type="text" id="job-search" placeholder="Search job title or department..."
+                    class="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-primary-500">
+            </div>
+            <select id="job-active-filter" class="px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-primary-500">
+                <option value="">All Statuses</option>
+                <option value="true">Active Only</option>
+                <option value="false">Inactive Only</option>
+            </select>
+        </div>
+        <span id="jobs-count-label" class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full"></span>
+    </div>
+
+    <!-- Jobs Table -->
+    <div class="bg-white rounded-2xl shadow-2xs border border-slate-200/80 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-slate-50/80 border-b border-slate-200">
+                    <tr>
+                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Title</th>
+                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Department</th>
+                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Type & Pipeline</th>
+                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Applicants</th>
+                        <th class="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Created</th>
+                        <th class="px-6 py-3.5 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100" id="jobs-tbody">
+                    <tr><td colspan="7" class="px-6 py-12 text-center text-slate-400 text-sm">Loading jobs...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="px-6 py-4 border-t border-slate-100 flex items-center justify-between bg-slate-50/40">
+            <p class="text-xs font-medium text-slate-500">
+                Showing <span id="jobs-showing-start">0</span>–<span id="jobs-showing-end">0</span> of <span id="jobs-total">0</span> jobs
+            </p>
+            <div class="flex items-center gap-2">
+                <button id="jobs-prev-btn" onclick="loadJobs(currentPage - 1)" class="px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-40" disabled>Previous</button>
+                <button id="jobs-next-btn" onclick="loadJobs(currentPage + 1)" class="px-3.5 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-40" disabled>Next</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add / Edit Job Modal -->
+<div id="job-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4" role="dialog">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10">
+            <h3 class="text-lg font-bold text-slate-900" id="job-modal-title">Add Job</h3>
+            <button type="button" onclick="closeModal('job-modal')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center">&times;</button>
+        </div>
+        <form id="job-form" class="p-6 space-y-5">
+            <input type="hidden" id="job-id">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Title *</label>
+                    <input type="text" id="job-title-input" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-primary-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Department *</label>
+                    <input type="text" id="job-department-input" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-primary-500">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Job Type *</label>
+                <select id="job-type-input" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-primary-500">
+                    <option value="">Select job type</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Description</label>
+                <textarea id="job-description-input" rows="3" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-primary-500"></textarea>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Requirements</label>
+                <textarea id="job-requirements-input" rows="3" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-primary-500"></textarea>
+            </div>
+            <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                <input type="checkbox" id="job-active-input" class="h-4 w-4 text-primary-600 border-slate-300 rounded" checked>
+                Active (accepting applications on public portal)
+            </label>
+            <div class="flex justify-end gap-2.5 pt-4 border-t border-slate-100">
+                <button type="button" onclick="closeModal('job-modal')" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50">Cancel</button>
+                <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-primary-600 rounded-xl hover:bg-primary-700 shadow-sm" id="job-submit-btn">Create Job</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Customize Pipeline Stages Modal (JobStageConfig) -->
+<div id="stages-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4" role="dialog">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div>
+                <h3 class="text-lg font-bold text-slate-900">Customize Hiring Pipeline</h3>
+                <p class="text-xs text-slate-500" id="stages-job-subtitle"></p>
+            </div>
+            <button type="button" onclick="closeModal('stages-modal')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center">&times;</button>
+        </div>
+        <div class="p-6 space-y-4">
+            <input type="hidden" id="stages-job-id">
+            <p class="text-xs text-slate-500">Select active stages for this role. Terminal outcomes (Rejected / Withdrawn) are always permitted.</p>
+            <div id="stages-checklist" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+            <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                <button type="button" onclick="resetJobStages()" class="text-xs font-semibold text-slate-500 hover:text-slate-900 underline">Reset to Default</button>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeModal('stages-modal')" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50">Cancel</button>
+                    <button type="button" onclick="saveJobStages()" class="px-4 py-2 text-sm font-semibold text-white bg-primary-600 rounded-xl hover:bg-primary-700 shadow-sm">Save Pipeline</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="delete-job-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4" role="dialog">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full">
+        <div class="px-6 py-4 border-b border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900">Delete Job</h3>
+        </div>
+        <div class="p-6 space-y-4">
+            <p class="text-slate-600 text-sm">Are you sure you want to delete <strong id="delete-job-name" class="text-slate-900"></strong>? All associated applications will also be deleted.</p>
+            <div class="flex justify-end gap-2.5 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeModal('delete-job-modal')" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50">Cancel</button>
+                <button type="button" id="confirm-delete-job" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 rounded-xl hover:bg-rose-700">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let currentPage = 1;
+    const pageSize = 20;
+    let deleteJobId = null;
+    let jobTypeLabels = {};
+
+    const ALL_PIPELINE_STAGES = [
+        'applied', 'screening', 'phone_interview', 'technical_interview', 'onsite_interview', 'hr_interview', 'offer', 'hired'
+    ];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        await loadJobTypes();
+        await loadJobs(1);
+        document.getElementById('job-form').addEventListener('submit', saveJob);
+        document.getElementById('confirm-delete-job').addEventListener('click', confirmDeleteJob);
+        document.getElementById('job-active-filter').addEventListener('change', () => loadJobs(1));
+        let timer;
+        document.getElementById('job-search').addEventListener('input', () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => loadJobs(1), 250);
+        });
+    });
+
+    async function loadJobTypes() {
+        try {
+            const res = await fetch('/api/jobs/types');
+            const types = await res.json();
+            const select = document.getElementById('job-type-input');
+            types.forEach(t => {
+                jobTypeLabels[t.value] = t.label;
+                const opt = document.createElement('option');
+                opt.value = t.value;
+                opt.textContent = t.label;
+                select.appendChild(opt);
+            });
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    async function loadJobs(page) {
+        currentPage = page;
+        const search = document.getElementById('job-search').value.trim();
+        const activeFilter = document.getElementById('job-active-filter').value;
+        const params = new URLSearchParams({ page, page_size: pageSize });
+        if (search) params.append('search', search);
+        if (activeFilter !== '') params.append('active_only', activeFilter);
+
+        try {
+            const response = await fetch(`/api/jobs/paged?${params}`);
+            if (!response.ok) throw new Error('Failed to load jobs');
+            const data = await response.json();
+            renderJobsTable(data.jobs);
+            updatePagination(data.total, data.page, data.total_pages);
+        } catch (error) {
+            console.error(error);
+            document.getElementById('jobs-tbody').innerHTML = `<tr><td colspan="7" class="px-6 py-12 text-center text-rose-500">Failed to load jobs</td></tr>`;
+        }
+    }
+
+    function renderJobsTable(jobs) {
+        const tbody = document.getElementById('jobs-tbody');
+        if (!jobs.length) {
+            tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-12 text-center text-slate-500 text-sm">No jobs found.</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = jobs.map(job => `
+            <tr class="hover:bg-slate-50/80 transition-colors">
+                <td class="px-6 py-4">
+                    <div class="font-semibold text-slate-900 text-sm">${escapeHtml(job.title)}</div>
+                    ${job.description ? `<div class="text-xs text-slate-500 truncate max-w-xs mt-0.5">${escapeHtml(job.description)}</div>` : ''}
+                </td>
+                <td class="px-6 py-4 text-sm text-slate-700">${escapeHtml(job.department)}</td>
+                <td class="px-6 py-4">
+                    <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-primary-50 text-primary-700 border border-primary-100">${escapeHtml(jobTypeLabels[job.job_type] || job.job_type)}</span>
+                    <div class="text-[11px] text-slate-400 mt-1">${job.stages.length} stages ${job.is_custom_pipeline ? '&bull; Custom' : ''}</div>
+                </td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-semibold rounded-full ${job.is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/60' : 'bg-slate-100 text-slate-600'}">
+                        <span class="w-1.5 h-1.5 rounded-full ${job.is_active ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
+                        ${job.is_active ? 'Active' : 'Closed'}
+                    </span>
+                </td>
+                <td class="px-6 py-4 text-sm font-semibold">
+                    <a href="/applications?job_id=${job.id}" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 hover:bg-primary-50 hover:text-primary-700 text-xs">${job.application_count || 0}</a>
+                </td>
+                <td class="px-6 py-4 text-xs text-slate-500">${formatDate(job.created_at)}</td>
+                <td class="px-6 py-4 text-right">
+                    <div class="flex items-center justify-end gap-2 text-xs font-semibold">
+                        <button onclick="openStagesModal(${job.id}, '${escapeHtml(job.title)}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100">Stages</button>
+                        <button onclick="openJobModal(${job.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Edit</button>
+                        <button onclick="openDeleteModal(${job.id}, '${escapeHtml(job.title)}')" class="px-2.5 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50">Delete</button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function updatePagination(total, page, totalPages) {
+        const start = total > 0 ? (page - 1) * pageSize + 1 : 0;
+        const end = Math.min(page * pageSize, total);
+        document.getElementById('jobs-showing-start').textContent = start;
+        document.getElementById('jobs-showing-end').textContent = end;
+        document.getElementById('jobs-total').textContent = total;
+        document.getElementById('jobs-count-label').textContent = `${total} total jobs`;
+        document.getElementById('jobs-prev-btn').disabled = page <= 1;
+        document.getElementById('jobs-next-btn').disabled = page >= totalPages;
+    }
+
+    async function openJobModal(jobId = null) {
+        document.getElementById('job-form').reset();
+        document.getElementById('job-id').value = '';
+        document.getElementById('job-active-input').checked = true;
+
+        if (jobId) {
+            document.getElementById('job-modal-title').textContent = 'Edit Job';
+            document.getElementById('job-submit-btn').textContent = 'Save Changes';
+            const res = await fetch(`/api/jobs/${jobId}`);
+            if (!res.ok) return showToast('Failed to load job details', 'error');
+            const job = await res.json();
+            document.getElementById('job-id').value = job.id;
+            document.getElementById('job-title-input').value = job.title;
+            document.getElementById('job-department-input').value = job.department;
+            document.getElementById('job-type-input').value = job.job_type;
+            document.getElementById('job-description-input').value = job.description || '';
+            document.getElementById('job-requirements-input').value = job.requirements || '';
+            document.getElementById('job-active-input').checked = Boolean(job.is_active);
+        } else {
+            document.getElementById('job-modal-title').textContent = 'Add Job';
+            document.getElementById('job-submit-btn').textContent = 'Create Job';
+        }
+        openModal('job-modal');
+    }
+
+    async function saveJob(e) {
+        e.preventDefault();
+        const jobId = document.getElementById('job-id').value;
+        const payload = {
+            title: document.getElementById('job-title-input').value.trim(),
+            department: document.getElementById('job-department-input').value.trim(),
+            job_type: document.getElementById('job-type-input').value,
+            description: document.getElementById('job-description-input').value.trim() || null,
+            requirements: document.getElementById('job-requirements-input').value.trim() || null,
+            is_active: document.getElementById('job-active-input').checked
+        };
+        const res = await fetch(jobId ? `/api/jobs/${jobId}` : '/api/jobs', {
+            method: jobId ? 'PATCH' : 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            return showToast(err.detail || 'Failed to save job', 'error');
+        }
+        closeModal('job-modal');
+        showToast(jobId ? 'Job updated' : 'Job created');
+        loadJobs(currentPage);
+    }
+
+    async function openStagesModal(jobId, title) {
+        document.getElementById('stages-job-id').value = jobId;
+        document.getElementById('stages-job-subtitle').textContent = title;
+        const res = await fetch(`/api/jobs/${jobId}/stages`);
+        if (!res.ok) return showToast('Failed to load stage configuration', 'error');
+        const data = await res.json();
+        const activeStages = data.stages.map(s => s.stage);
+
+        document.getElementById('stages-checklist').innerHTML = ALL_PIPELINE_STAGES.map((st, idx) => {
+            const checked = activeStages.includes(st);
+            return `
+                <label class="flex items-center justify-between p-3 border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer">
+                    <div class="flex items-center gap-3">
+                        <input type="checkbox" class="stage-check h-4 w-4 text-primary-600 rounded" value="${st}" ${checked ? 'checked' : ''}>
+                        <span class="text-xs font-mono text-slate-400">0${idx + 1}</span>
+                        <span class="text-sm font-medium text-slate-800">${formatStage(st)}</span>
+                    </div>
+                    <span class="stage-badge stage-${st}">${st}</span>
+                </label>
+            `;
+        }).join('');
+        openModal('stages-modal');
+    }
+
+    async function saveJobStages() {
+        const jobId = document.getElementById('stages-job-id').value;
+        const selected = Array.from(document.querySelectorAll('.stage-check:checked')).map(el => ({
+            stage: el.value,
+            is_required: true
+        }));
+        if (!selected.length) return showToast('Select at least one stage', 'warning');
+
+        const res = await fetch(`/api/jobs/${jobId}/stages`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ stages: selected })
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            return showToast(err.detail || 'Failed to update stages', 'error');
+        }
+        closeModal('stages-modal');
+        showToast('Pipeline stages updated');
+        loadJobs(currentPage);
+    }
+
+    async function resetJobStages() {
+        const jobId = document.getElementById('stages-job-id').value;
+        const res = await fetch(`/api/jobs/${jobId}/stages`, { method: 'DELETE' });
+        if (!res.ok) return showToast('Failed to reset stages', 'error');
+        closeModal('stages-modal');
+        showToast('Pipeline reset to job type default');
+        loadJobs(currentPage);
+    }
+
+    function openDeleteModal(jobId, title) {
+        deleteJobId = jobId;
+        document.getElementById('delete-job-name').textContent = title;
+        openModal('delete-job-modal');
+    }
+
+    async function confirmDeleteJob() {
+        if (!deleteJobId) return;
+        const res = await fetch(`/api/jobs/${deleteJobId}`, { method: 'DELETE' });
+        if (!res.ok) return showToast('Failed to delete job', 'error');
+        closeModal('delete-job-modal');
+        showToast('Job deleted');
+        loadJobs(currentPage);
+    }
+</script>
+{% endblock %}

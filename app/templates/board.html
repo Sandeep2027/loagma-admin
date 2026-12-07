@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Pipeline Board - Loagma Admin{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Hiring Pipeline Board</h1>
+            <p class="text-slate-500 mt-1 text-sm">Drag candidate cards across stages or use the quick-move selector</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <select id="board-job-select" class="px-3.5 py-2 border border-slate-200 rounded-xl text-sm font-medium bg-white shadow-2xs focus:ring-2 focus:ring-primary-500"></select>
+        </div>
+    </div>
+
+    <div id="board-columns" class="flex gap-4 overflow-x-auto pb-4 min-h-[65vh]">
+        <div class="text-slate-400 text-sm py-12 mx-auto">Loading pipeline board...</div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let currentJobId = null;
+    let validStages = [];
+    let draggedAppId = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        const res = await fetch('/api/jobs?active_only=false');
+        const jobs = await res.json();
+        const select = document.getElementById('board-job-select');
+        if (!jobs.length) {
+            document.getElementById('board-columns').innerHTML = '<p class="text-slate-500 mx-auto py-12">No jobs available.</p>';
+            return;
+        }
+        jobs.forEach(j => {
+            const opt = document.createElement('option');
+            opt.value = j.id;
+            opt.textContent = `${j.title} (${j.department})`;
+            select.appendChild(opt);
+        });
+        const qpJob = new URLSearchParams(window.location.search).get('job_id');
+        currentJobId = qpJob && jobs.some(j => String(j.id) === qpJob) ? parseInt(qpJob) : jobs[0].id;
+        select.value = currentJobId;
+        select.addEventListener('change', () => {
+            currentJobId = parseInt(select.value);
+            loadBoard();
+        });
+        loadBoard();
+    });
+
+    async function loadBoard() {
+        const [stagesRes, appsRes] = await Promise.all([
+            fetch(`/api/jobs/${currentJobId}/stages`),
+            fetch(`/api/applications?job_id=${currentJobId}&status=active&page_size=100`)
+        ]);
+        const stageData = await stagesRes.json();
+        const appsData = await appsRes.json();
+        validStages = stageData.valid_stages;
+
+        const grouped = {};
+        validStages.forEach(st => { grouped[st] = []; });
+        appsData.applications.forEach(app => {
+            if (!grouped[app.current_stage]) grouped[app.current_stage] = [];
+            grouped[app.current_stage].push(app);
+        });
+
+        const container = document.getElementById('board-columns');
+        container.innerHTML = validStages.map(st => {
+            const apps = grouped[st] || [];
+            return `
+                <div class="w-72 flex-shrink-0 bg-slate-100/80 rounded-2xl border border-slate-200/80 flex flex-col max-h-[75vh] transition-all"
+                     ondragover="event.preventDefault(); this.classList.add('ring-2', 'ring-primary-500', 'bg-primary-50/40')"
+                     ondragleave="this.classList.remove('ring-2', 'ring-primary-500', 'bg-primary-50/40')"
+                     ondrop="handleDrop(event, '${st}', this)">
+                    <div class="px-4 py-3 border-b border-slate-200/80 flex items-center justify-between bg-white rounded-t-2xl">
+                        <span class="stage-badge stage-${st}">${escapeHtml(formatStage(st))}</span>
+                        <span class="text-xs font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">${apps.length}</span>
+                    </div>
+                    <div class="p-3 space-y-2.5 overflow-y-auto flex-1">
+                        ${apps.length ? apps.map(app => renderCard(app)).join('') : '<p class="text-xs text-slate-400 text-center py-8">Drop candidate here</p>'}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderCard(app) {
+        const options = validStages.map(st =>
+            `<option value="${st}" ${st === app.current_stage ? 'selected' : ''}>${escapeHtml(formatStage(st))}</option>`
+        ).join('');
+        return `
+            <div draggable="true" ondragstart="draggedAppId=${app.id}"
+                 class="bg-white rounded-xl border border-slate-200/90 p-3.5 shadow-2xs hover:shadow-md hover:border-slate-300 transition-all cursor-grab active:cursor-grabbing">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-7 h-7 rounded-full bg-primary-100 text-primary-700 text-xs font-bold flex items-center justify-center flex-shrink-0">
+                            ${escapeHtml(app.name.charAt(0).toUpperCase())}
+                        </div>
+                        <a href="/applications/${app.id}" class="font-semibold text-sm text-slate-900 hover:text-primary-600 truncate">${escapeHtml(app.name)}</a>
+                    </div>
+                    <span class="text-[11px] font-mono text-slate-400 flex-shrink-0">#${app.id}</span>
+                </div>
+                <p class="text-xs text-slate-500 truncate mt-1">${escapeHtml(app.email)}</p>
+                ${app.tags.length ? `
+                    <div class="flex flex-wrap gap-1 mt-2">
+                        ${app.tags.map(t => `<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded-full" style="background-color:${escapeHtml(t.color)}18;color:${escapeHtml(t.color)}">${escapeHtml(t.name)}</span>`).join('')}
+                    </div>` : ''}
+                <div class="flex items-center justify-between text-[11px] text-slate-400 mt-2.5">
+                    <span>${app.notes_count || 0} notes &bull; ${app.interviews_count || 0} interviews</span>
+                    <span>${formatDate(app.applied_at)}</span>
+                </div>
+                <div class="mt-2.5 pt-2 border-t border-slate-100">
+                    <select onchange="moveStage(${app.id}, this.value)" class="w-full text-xs font-medium px-2.5 py-1.5 border border-slate-200 rounded-lg bg-slate-50">
+                        ${options}
+                    </select>
+                </div>
+            </div>
+        `;
+    }
+
+    async function handleDrop(event, targetStage, columnEl) {
+        event.preventDefault();
+        columnEl.classList.remove('ring-2', 'ring-primary-500', 'bg-primary-50/40');
+        if (!draggedAppId) return;
+        const appId = draggedAppId;
+        draggedAppId = null;
+        await moveStage(appId, targetStage);
+    }
+
+    async function moveStage(appId, newStage) {
+        const res = await fetch(`/api/applications/${appId}/stage`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ new_stage: newStage })
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            if (err.detail !== 'Application already in this stage') {
+                showToast(err.detail || 'Move failed', 'error');
+            }
+            loadBoard();
+            return;
+        }
+        showToast(`Moved to ${formatStage(newStage)}`);
+        loadBoard();
+    }
+</script>
+{% endblock %}
