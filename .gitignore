@@ -10,10 +10,10 @@ dist/
 build/
 
 # Environment Variables
-.env
-.env.*
 
-# SQLite Databases
+# SQLite Databases (track seeded loagma.db for demo deployment)
+*.db
+!loagma.db
 *.db-wal
 *.db-shm
 *.db-journal
@@ -30,7 +30,8 @@ uploads/*
 htmlcov/
 
 # IDE & OS
-.vscode/
 .idea/
 .DS_Store
 Thumbs.db
+config.bat
+node_modules

@@ -14,10 +14,11 @@ htmlcov/
 .gitignore
 *.md
 
-# Local databases & env files
+# Local databases & env files (keep loagma.db for demo deployment)
 .env
 .env.*
 *.db
+!loagma.db
 *.db-wal
 *.db-shm
 *.db-journal

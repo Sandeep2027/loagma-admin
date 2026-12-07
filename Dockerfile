@@ -11,9 +11,10 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --upgrade pip && pip install --no-cache-dir -r requirements.txt
 
-# Copy application code
+# Copy application code and seeded database
 COPY app ./app
 COPY uploads ./uploads
+COPY loagma.db ./loagma.db
 
 # Ensure runtime directories exist and are writable
 RUN mkdir -p /app/uploads /app/app/static
