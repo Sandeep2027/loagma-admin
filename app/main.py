@@ -90,6 +90,7 @@ app.add_middleware(
 )
 
 # Static files and templates
+Path("app/static").mkdir(parents=True, exist_ok=True)
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 templates = Jinja2Templates(directory="app/templates")
 

@@ -15,8 +15,8 @@ RUN pip install --upgrade pip && pip install --no-cache-dir -r requirements.txt
 COPY app ./app
 COPY uploads ./uploads
 
-# Ensure uploads directory exists and is writable
-RUN mkdir -p /app/uploads
+# Ensure runtime directories exist and are writable
+RUN mkdir -p /app/uploads /app/app/static
 
 EXPOSE 8000
 
